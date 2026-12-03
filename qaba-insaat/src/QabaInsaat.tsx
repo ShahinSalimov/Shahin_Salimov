@@ -21,17 +21,18 @@ export type Scene = {
   text: string; // *söz* = rəngli
   o?: [number, number]; // zoom mərkəzi (%)
   s?: [number, number]; // scale başlanğıc -> son
+  wmLeft?: boolean; // loqonu sol küncə keçir (sağda üz/kaska olanda)
   pan?: [number, number]; // landscape şəkil üçün üfüqi pan (objectPosition x %)
 };
 
 export const S: Scene[] = [
   {kind: 'photo', img: 'h01_xendek', dur: 105, enter: 'none', label: 'BÜNÖVRƏ', text: 'Hər şey *bünövrədən* başlayır...', o: [40, 75], s: [1.0, 1.18]},
   {kind: 'photo', img: 'h02_armatur', dur: 92, enter: 'fade', label: 'BÜNÖVRƏ', text: '*Armatur* karkası bağlanır', o: [65, 60], s: [1.0, 1.2]},
-  {kind: 'photo', img: 'h03_beton', dur: 92, enter: 'fade', label: 'BÜNÖVRƏ', text: '*Beton* xəndəklərə tökülür', o: [30, 75], s: [1.0, 1.22]},
+  {kind: 'photo', img: 'h03_beton', dur: 92, enter: 'fade', label: 'BÜNÖVRƏ', text: '*Beton* xəndəklərə tökülür', o: [100, 0], s: [1.0, 1.08], wmLeft: true},
   {kind: 'photo', img: 'h04_bunovre', dur: 100, enter: 'wipe', label: 'BÜNÖVRƏ', text: 'Möhkəm *bünövrə* hazırdır', o: [50, 55], s: [1.05, 1.12], pan: [25, 65]},
   {kind: 'photo', img: 'h05_horgu', dur: 92, enter: 'fade', label: 'HÖRGÜ', text: 'Divarlar *daş-daş* ucalır', o: [50, 45], s: [1.0, 1.18]},
   {kind: 'photo', img: 'h06_kunc', dur: 88, enter: 'fade', label: 'HÖRGÜ', text: '*Düz* və səliqəli hörgü', o: [65, 40], s: [1.18, 1.0]},
-  {kind: 'photo', img: 'h07_divarlar', dur: 92, enter: 'fade', label: 'HÖRGÜ', text: 'Divarlar *tamamlandı*', o: [50, 50], s: [1.0, 1.15]},
+  {kind: 'photo', img: 'h07_divarlar', dur: 92, enter: 'fade', label: 'HÖRGÜ', text: 'Divarlar *tamamlandı*', o: [57, 35], s: [1.0, 1.15]},
   {kind: 'photo', img: 'h08_qelib', dur: 88, enter: 'fade', label: 'TAVAN', text: 'Tavan üçün *qəlib* qurulur', o: [50, 70], s: [1.0, 1.2]},
   {kind: 'photo', img: 'h09_karkas', dur: 92, enter: 'fade', label: 'DAM', text: '*Dam* karkası yığılır', o: [50, 30], s: [1.0, 1.18]},
   {kind: 'title', dur: 62, enter: 'fade', text: 'Və *nəticə...*'},
@@ -94,8 +95,8 @@ const LabelPill: React.FC<{label: string; gold?: boolean; dur: number}> = ({labe
   );
 };
 
-const Watermark: React.FC = () => (
-  <Img src={staticFile('img/logo_badge.png')} style={{position: 'absolute', top: 60, right: 50, width: 120, height: 120, opacity: 0.9, filter: 'drop-shadow(0 4px 14px rgba(0,0,0,.5))'}} />
+const Watermark: React.FC<{left?: boolean}> = ({left}) => (
+  <Img src={staticFile('img/logo_badge.png')} style={{position: 'absolute', top: 60, ...(left ? {left: 50} : {right: 50}), width: 120, height: 120, opacity: 0.9, filter: 'drop-shadow(0 4px 14px rgba(0,0,0,.5))'}} />
 );
 
 const Photo: React.FC<{s: Scene}> = ({s}) => {
@@ -119,7 +120,7 @@ const Photo: React.FC<{s: Scene}> = ({s}) => {
         <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%)'}} />
         <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 55%, rgba(0,0,0,.78) 100%)'}} />
         {s.label && <LabelPill label={s.label} gold={s.gold} dur={s.dur} />}
-        <Watermark />
+        <Watermark left={s.wmLeft} />
       </AbsoluteFill>
       {line !== null && (
         <div style={{position: 'absolute', top: 0, bottom: 0, left: `${line}%`, width: 6, marginLeft: -3, background: GOLD, boxShadow: `0 0 30px 6px rgba(232,181,77,.6)`}} />
