@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame, interpolate, Easing} from 'remotion';
+import {AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame, interpolate, Easing} from 'remotion';
 import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/700.css';
 import '@fontsource/montserrat/800.css';
@@ -11,7 +11,7 @@ const FONT = 'Montserrat, sans-serif';
 const CAPS = 'Inter, sans-serif';
 type Label = 'ƏVVƏL' | 'PROSES' | 'SONRA';
 type Scene = {
-  kind: 'photo' | 'title' | 'cta';
+  kind: 'photo' | 'title' | 'cta' | 'logo';
   img?: string;
   dur: number;
   enter: 'fade' | 'wipe' | 'none';
@@ -38,7 +38,8 @@ const S: Scene[] = [
   {kind: 'photo', img: 'a5_hamam', dur: 95, enter: 'fade', label: 'SONRA', text: '*Qızılı* detallı hamam', o: [72, 62], s: [1.0, 1.2]},
   {kind: 'photo', img: 'a6_dush', dur: 80, enter: 'fade', label: 'SONRA', text: 'Yağış *duşu*', o: [72, 20], s: [1.0, 1.18]},
   {kind: 'photo', img: 'a7_lavabo', dur: 85, enter: 'fade', label: 'SONRA', text: 'Hər *detal* düşünülüb', o: [35, 55], s: [1.12, 1.0]},
-  {kind: 'cta', dur: 160, enter: 'fade', text: 'Açarı təhvil *təmir*'},
+  {kind: 'cta', dur: 150, enter: 'fade', text: 'Açarı təhvil *təmir*'},
+  {kind: 'logo', dur: 184, enter: 'fade', text: ''},
 ];
 
 const OVER = {fade: 14, wipe: 24, none: 0};
@@ -111,6 +112,7 @@ const Photo: React.FC<{s: Scene}> = ({s}) => {
         <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%)'}} />
         <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 55%, rgba(0,0,0,.78) 100%)'}} />
         {s.label && <LabelPill label={s.label} dur={s.dur} />}
+        <Img src={staticFile('img/logo_badge.png')} style={{position: 'absolute', top: 130, left: 56, width: 116, height: 116, opacity: 0.9, filter: 'drop-shadow(0 6px 18px rgba(0,0,0,.5))'}} />
         <div style={{position: 'absolute', left: 70, right: 70, bottom: 330}}>
           <Words text={s.text} size={80} delay={s.enter === 'wipe' ? 20 : 12} dur={s.dur} />
         </div>
@@ -146,10 +148,23 @@ const CTA: React.FC<{s: Scene}> = ({s}) => {
         <div style={{width: `${line * 60}%`, height: 4, background: GOLD, borderRadius: 2}} />
         <div style={{opacity: c, transform: `translateY(${(1 - c) * 20}px)`, textAlign: 'center', fontFamily: FONT}}>
           <div style={{color: '#fff', fontWeight: 600, fontSize: 56, marginBottom: 40}}>Evinizi də <span style={{color: GOLD, fontWeight: 800}}>dəyişək?</span></div>
-          <div style={{color: GOLD, fontWeight: 800, fontSize: 64, letterSpacing: 2, fontFamily: CAPS}}>[ŞİRKƏT ADI]</div>
+          <Img src={staticFile('img/logo_badge.png')} style={{width: 210, height: 210, marginBottom: 28, filter: 'drop-shadow(0 10px 40px rgba(232,181,77,.25))'}} />
+          <div style={{color: GOLD, fontWeight: 800, fontSize: 64, letterSpacing: 2, fontFamily: CAPS}}>MEH-İNŞAAT MMC</div>
           <div style={{color: '#fff', fontWeight: 500, fontSize: 48, marginTop: 18, opacity: 0.9}}>[+994 XX XXX XX XX]</div>
         </div>
       </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+const Logo: React.FC<{s: Scene}> = ({s}) => {
+  const f = useCurrentFrame();
+  const o = interpolate(f, [0, OVER.fade], [0, 1], {extrapolateRight: 'clamp'});
+  return (
+    <AbsoluteFill style={{opacity: o, background: '#0c0d12', justifyContent: 'center', alignItems: 'center'}}>
+      <div style={{width: 1080, height: 1080, WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%)', WebkitMaskComposite: 'source-in', maskComposite: 'intersect'}}>
+        <OffthreadVideo src={staticFile('img/logo_anim.mp4')} muted style={{width: 1080, height: 1080}} />
+      </div>
     </AbsoluteFill>
   );
 };
@@ -158,7 +173,7 @@ export const TemirReklam: React.FC = () => (
   <AbsoluteFill style={{background: '#000'}}>
     {S.map((s, i) => (
       <Sequence key={i} from={starts[i]} durationInFrames={s.dur}>
-        {s.kind === 'photo' ? <Photo s={s} /> : s.kind === 'title' ? <Title s={s} /> : <CTA s={s} />}
+        {s.kind === 'photo' ? <Photo s={s} /> : s.kind === 'title' ? <Title s={s} /> : s.kind === 'logo' ? <Logo s={s} /> : <CTA s={s} />}
       </Sequence>
     ))}
   </AbsoluteFill>

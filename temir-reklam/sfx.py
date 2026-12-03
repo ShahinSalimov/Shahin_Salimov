@@ -5,7 +5,7 @@ S=[(110,'none','photo','Bu ev *sıfırdan* başladı...'),(105,'fade','photo','N
 (105,'fade','photo','Açıq *kabellər,* kobud *döşəmə*'),(105,'wipe','photo','*Mərmər* döşəmə, ağ *qapılar*'),(95,'fade','photo','*Elektrik* xətləri yenidən çəkildi'),
 (95,'fade','photo','Tavan *profil* üzərində qurulur'),(95,'fade','photo','Döşəmə *tam düz* tökülür'),(95,'fade','photo','*Santexnika* xətləri hazırlanır'),
 (95,'fade','photo','*Kafel* işləri — xətt-xətt'),(65,'fade','title','Və *nəticə...*'),(95,'wipe','photo','Spot *işıqlı* asma tavan'),(105,'fade','photo','Müasir *mətbəx*'),
-(95,'fade','photo','*Qızılı* detallı hamam'),(80,'fade','photo','Yağış *duşu*'),(85,'fade','photo','Hər *detal* düşünülüb'),(160,'fade','cta','Açarı təhvil *təmir*')]
+(95,'fade','photo','*Qızılı* detallı hamam'),(80,'fade','photo','Yağış *duşu*'),(85,'fade','photo','Hər *detal* düşünülüb'),(150,'fade','cta','Açarı təhvil *təmir*'),(184,'fade','logo','')]
 OV={'fade':14,'wipe':24,'none':0}
 st=[0]
 for i in range(1,len(S)): st.append(st[-1]+S[i-1][0]-OV[S[i][1]])
@@ -24,6 +24,7 @@ for i,(d,en,k,txt) in enumerate(S):
     elif en=='fade': add(t0-.1,whoosh(.7,.18))
     stag=12 if k=='title' else 10 if k=='cta' else 8
     delay=10 if k=='title' else 8 if k=='cta' else (20 if en=='wipe' else 12)
+    if not txt: continue
     for j,w in enumerate(txt.split(' ')):
         ft=(st[i]+delay+j*stag)/FPS
         add(ft,tap(.10,700+rng.integers(0,200)))
