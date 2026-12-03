@@ -1,0 +1,249 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,c=document.getElementById('c'),x=c.getContext('2d');
+const LIGHT='#F1EFEA',INK='#13161F',NAVY='#0B1026',GOLD='#C9A45C',GOLD2='#E8CD8C',WHITE='#F4F1EA';
+const logo=new Image();logo.src='logo.png';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lin=(t,a,b)=>cl((t-a)/(b-a));
+const eo=t=>1-Math.pow(1-t,3), eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, eback=t=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)};
+const F=(w,s)=>`${w} ${s}px Inter`;
+
+function txt(s,X,Y,size,{w=600,col=INK,a=1,blur=0,align='left',ls=-0.03,base='alphabetic'}={}){
+  if(a<=0)return 0;
+  x.save();x.globalAlpha*=a;x.font=F(w,size);x.fillStyle=col;x.textAlign=align;x.textBaseline=base;
+  x.letterSpacing=(ls*size)+'px';
+  if(blur>0.3)x.filter=`blur(${blur}px)`;
+  x.fillText(s,X,Y);const m=x.measureText(s).width;x.restore();return m;
+}
+function tw(s,size,w=600,ls=-0.03){x.save();x.font=F(w,size);x.letterSpacing=(ls*size)+'px';const m=x.measureText(s).width;x.restore();return m}
+function sq(X,Y,s,col=GOLD,a=1){x.save();x.globalAlpha*=a;x.fillStyle=col;x.fillRect(X-s/2,Y-s/2,s,s);x.restore()}
+
+// word-by-word reveal; lines: array of strings. returns end position of last visible char
+function words(lines,X,Y,size,lh,t0,per,t,opt={}){
+  let k=0,last=null;
+  lines.forEach((ln,li)=>{
+    let cx=X;const ws=ln.split(' ');
+    ws.forEach((wd,wi)=>{
+      const p=eo(lin(t,t0+k*per,t0+k*per+0.32));k++;
+      const s=wd+(wi<ws.length-1?' ':'');
+      if(p>0){txt(s,cx,Y+li*lh+(1-p)*size*0.35,size,{...opt,a:p,blur:(1-p)*14});last={x:cx+tw(wd,size,opt.w||600),y:Y+li*lh}}
+      cx+=tw(s,size,opt.w||600);
+    });
+  });
+  return last;
+}
+
+// ---------- ICONS (gold line art, stroke-draw on) ----------
+function strokePaths(paths,cx,cy,S,p,col,lw){
+  x.save();x.translate(cx,cy);x.strokeStyle=col;x.lineWidth=lw;x.lineCap='round';x.lineJoin='round';
+  paths.forEach((pts,i)=>{
+    const pp=cl(p*1.4-i*0.4/paths.length);
+    if(pp<=0)return;
+    let L=0;for(let j=1;j<pts.length;j++)L+=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1])*S;
+    x.setLineDash([L*eo(pp),L+10]);x.beginPath();
+    pts.forEach((q,j)=>j?x.lineTo(q[0]*S,q[1]*S):x.moveTo(q[0]*S,q[1]*S));x.stroke();
+  });x.restore();
+}
+const circ=(cx,cy,r,n=48,a0=0,a1=Math.PI*2)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]});
+const ICONS={
+  tikinti:[[[-.8,.85],[.85,.85]],[[-.6,.85],[-.6,-.1],[-.15,-.1],[-.15,.85]],[[-.15,.85],[-.15,-.45],[.35,-.45],[.35,.85]],
+    [[.55,.85],[.55,-.9]],[[.2,-.75],[.95,-.75]],[[.85,-.75],[.85,-.35]],[[-.45,.1],[-.3,.1]],[[-.45,.35],[-.3,.35]],[[0,-.25],[.2,-.25]],[[0,.05],[.2,.05]],[[0,.35],[.2,.35]]],
+  temir:[[[-.75,-.75],[.55,-.75],[.55,-.3],[-.75,-.3],[-.75,-.75]],[[.55,-.52],[.8,-.52],[.8,.05],[0,.05],[0,.35]],[[-.08,.35],[.08,.35],[.08,.9],[-.08,.9],[-.08,.35]]],
+  havalandirma:[circ(0,0,.85),circ(0,0,.12),
+    [[0,-.12],[-.2,-.5],[0,-.72],[.15,-.45],[0,-.12]],[[.12,0],[.5,-.2],[.72,0],[.45,.15],[.12,0]],[[0,.12],[.2,.5],[0,.72],[-.15,.45],[0,.12]],[[-.12,0],[-.5,.2],[-.72,0],[-.45,-.15],[-.12,0]]],
+  kondisioner:[[[-.9,-.7],[.9,-.7],[.9,-.05],[-.9,-.05],[-.9,-.7]],[[-.7,-.25],[.7,-.25]],[[.55,-.52],[.7,-.52]],
+    Array.from({length:13},(_,i)=>[-.5+.06*Math.sin(i),.1+i*.06]),Array.from({length:13},(_,i)=>[0+.06*Math.sin(i+1),.1+i*.06]),Array.from({length:13},(_,i)=>[.5+.06*Math.sin(i+2),.1+i*.06])],
+  elektrik:[circ(0,0,.88),[[.12,-.65],[-.32,.08],[.02,.08],[-.12,.65],[.34,-.1],[0,-.1],[.12,-.65]]],
+  taxta:[[[-.9,-.1],[.9,-.55],[.9,.05],[-.9,.5],[-.9,-.1]],[[-.6,.1],[.2,-.12]],[[-.3,.25],[.6,0]],circ(.35,-.22,.07,16),
+    [[-.2,.95],[.55,.35],[.75,.6],[.05,.95]]],
+  isiq:[[[-.1,.95],[-.1,-.7]],[[-.4,.95],[.2,.95]],[[-.1,-.7],[.15,-.85],[.55,-.85]],[[.4,-.85],[.7,-.85],[.75,-.72],[.35,-.72],[.4,-.85]],
+    [[.38,-.62],[.15,.1]],[[.72,-.62],[.95,.1]]],
+};
+function icon(n,cx,cy,S,p,col=GOLD,lw=8){strokePaths(ICONS[n],cx,cy,S,p,col,lw)}
+
+const SERV=[['tikinti','Tikinti'],['temir','Təmir'],['havalandirma','Havalandırma'],['kondisioner','Kondisioner'],['elektrik','Elektrik işləri'],['taxta','Taxta işləri'],['isiq','İşıq dirəkləri']];
+
+function card(cx,cy,w,h,i,rot=0,a=1){
+  x.save();x.globalAlpha*=a;x.translate(cx,cy);x.rotate(rot);
+  const g=x.createLinearGradient(-w/2,-h/2,w/2,h/2);
+  const dark=i%2==0;g.addColorStop(0,dark?'#172045':'#1E2650');g.addColorStop(1,dark?'#0D1330':'#111734');
+  x.fillStyle=g;x.beginPath();x.roundRect(-w/2,-h/2,w,h,w*.06);x.fill();
+  x.strokeStyle='rgba(201,164,92,.55)';x.lineWidth=2;x.stroke();
+  // blueprint grid
+  x.strokeStyle='rgba(201,164,92,.08)';x.lineWidth=1;
+  for(let gx=-w/2+w/8;gx<w/2;gx+=w/8){x.beginPath();x.moveTo(gx,-h/2);x.lineTo(gx,h/2);x.stroke()}
+  for(let gy=-h/2+w/8;gy<h/2;gy+=w/8){x.beginPath();x.moveTo(-w/2,gy);x.lineTo(w/2,gy);x.stroke()}
+  x.restore();
+  x.save();x.globalAlpha*=a;x.translate(cx,cy);x.rotate(rot);
+  icon(SERV[i%7][0],0,-h*.08,w*.28,1,GOLD,Math.max(2,w*.018));
+  txt(SERV[i%7][1],0,h*.36,w*.1,{w:600,col:WHITE,align:'center'});
+  txt(String(i%7+1).padStart(2,'0'),-w/2+w*.07,-h/2+w*.12,w*.06,{w:500,col:GOLD});
+  x.restore();
+}
+
+// dark background with subtle gold particles
+function darkBg(t){x.fillStyle=NAVY;x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(W/2,H*.45,50,W/2,H*.45,1300);g.addColorStop(0,'rgba(40,52,105,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let i=0;i<40;i++){const px=(i*389.7)%W,py=((i*733.1)-t*(20+i%5*8))%H;const yy=py<0?py+H:py;
+    x.fillStyle=`rgba(232,205,140,${.12+.12*Math.sin(t*2+i)})`;x.beginPath();x.arc(px,yy,1.5+i%3,0,7);x.fill()}}
+
+const M=90; // margin
+
+function render(t){
+  x.setTransform(1,0,0,1,0,0);x.filter='none';x.globalAlpha=1;x.letterSpacing='0px';
+
+  // ===== S1 0-2.6 counter =====
+  if(t<2.6){
+    x.fillStyle=LIGHT;x.fillRect(0,0,W,H);
+    txt('MEH-İnşaat',M,170,40,{w:600});sq(M+tw('MEH-İnşaat',40)+10,165,9);
+    const p=eo(lin(t,.15,1.4)),n=Math.round(p*7);
+    const out=eio(lin(t,2.0,2.4));
+    if(out<1){
+      x.save();x.globalAlpha=1-out;
+      const s='7+';const ww=tw(s,330,700);
+      txt(String(n)+(p>.98?'+':''),W/2-ww/2,980,330,{w:700,blur:(1-lin(t,.15,.6))*20});
+      // gold liquid in the digit (like v1 accent)
+      sq(W/2-ww/2+ww*.27,860+120*(1-p),26*(1-lin(t,1.2,1.6))+.01,GOLD);
+      txt('xidmət sahəsi.',W/2,1075,52,{w:500,align:'center',a:eo(lin(t,.5,.9))});
+      x.restore();
+    }
+    sq(W/2,940,eback(lin(t,2.15,2.45))*70,GOLD,1-lin(t,2.45,2.6));
+  }
+  // ===== S2 2.6-5.0 Salam =====
+  else if(t<5.0){
+    x.fillStyle=LIGHT;x.fillRect(0,0,W,H);
+    const l=words(['Salam,','biz MEH-İnşaat','MMC'],M,760,128,150,2.7,.28,t,{w:600});
+    if(l)sq(l.x+18,l.y-8,18,GOLD,1);
+    const fo=lin(t,4.7,5.0);if(fo>0){x.fillStyle=`rgba(241,239,234,${fo})`;x.fillRect(0,0,W,H)}
+  }
+  // ===== S3 5.0-7.0 =====
+  else if(t<7.0){
+    x.fillStyle=LIGHT;x.fillRect(0,0,W,H);
+    const l=words(['Biz tikirik,','təmir edirik,','quraşdırırıq'],M,760,124,150,5.05,.2,t,{w:600});
+    if(l)sq(l.x+18,l.y-8,18);
+    const fo=lin(t,6.75,7.0);if(fo>0){x.fillStyle=`rgba(241,239,234,${fo})`;x.fillRect(0,0,W,H)}
+  }
+  // ===== S4 7.0-11.6 services cycle =====
+  else if(t<11.6){
+    x.fillStyle=LIGHT;x.fillRect(0,0,W,H);
+    txt('Xidmətlərimiz',M,200,30,{w:500,col:'#555'});txt('Tikinti və təmir',M,250,46,{w:600});
+    const T0=7.15,D=.62;const i=Math.floor((t-T0)/D);
+    if(t>=T0&&i<7){
+      const lt=t-T0-i*D,inP=eo(lin(lt,0,.25)),outP=lin(lt,D-.1,D);
+      x.save();x.globalAlpha=1-outP;
+      x.save();x.translate(W/2,860);x.scale(.85+.15*inP,.85+.15*inP);
+      x.beginPath();x.arc(0,0,250,0,7);x.fillStyle=NAVY;x.globalAlpha*=inP;x.fill();x.strokeStyle=GOLD;x.lineWidth=6;x.stroke();x.restore();
+      icon(SERV[i][0],W/2,860,150,lin(lt,.02,.45),GOLD,9);
+      const nm=SERV[i][1];const s=nm.length>9?96:120;
+      txt(nm,W/2,1260+(1-inP)*40,s,{w:700,align:'center',a:inP,blur:(1-inP)*12});
+      sq(W/2+tw(nm,s,700)/2+16,1252,14*inP);
+      x.restore();
+      txt(String(i+1).padStart(2,'0'),M,1760,34,{w:600});txt(SERV[i][1],M+60,1760,24,{w:500,col:'#666',ls:0});
+      // progress ticks
+      for(let k=0;k<7;k++)x.fillStyle=k<=i?GOLD:'#cfccc4',x.fillRect(M+k*44,1790,34,4);
+    }
+    const g=lin(t,11.25,11.6);if(g>0){sq(W/2,860,eback(g)*90);}
+  }
+  // ===== S5 11.6-15.0 dark, cards scroll =====
+  else if(t<15.0){
+    darkBg(t);
+    const a=eo(lin(t,11.6,11.95));
+    txt('Biz həyata keçiririk',M,520,30,{w:500,col:'#9aa3c7',a});
+    const hl='Açarı təslim layihələr';txt(hl,M,590,64,{w:600,col:WHITE,a});sq(M+tw(hl,64)+14,582,12,GOLD,a);
+    const sp=lin(t,11.7,15.0),off=eio(sp)*2*560;const bl=Math.abs(Math.sin(sp*Math.PI))*2.5;
+    x.save();x.filter=`blur(${bl}px)`;
+    for(let k=0;k<7;k++){const cx=W/2+(k-1)*560-off+600*(1-a);card(cx,1050,500,620,k,0,a)}
+    x.restore();
+  }
+  // ===== S6 15.0-20.0 full cycle list =====
+  else if(t<20.0){
+    darkBg(t);
+    txt('Tam dövr —',M,560,30,{w:500,col:'#9aa3c7'});txt('A-dan Z-yə',M,612,54,{w:600,col:WHITE});
+    const L=['layihə','tikinti','təmir','quraşdırma','təhvil'];const T0=15.25,D=.9;
+    const cur=Math.min(4,Math.floor((t-T0)/D));
+    let y=860;
+    for(let k=0;k<=cur&&t>=T0;k++){
+      const lt=t-T0-k*D;const big=k==cur;
+      const shrink=big?0:eo(lin(t-T0-(k+1)*D,0,.3));
+      const s=150-(150-52)*shrink;const ip=eo(lin(lt,0,.3));
+      const col=big?WHITE:'#c9cde0';
+      txt(L[k],M,y+(big?s*.85:0),s,{w:600,col,a:ip,blur:(1-ip)*16});
+      if(big)sq(M+tw(L[k],s)+10,y+s*.85-10,s*.11,GOLD,ip);
+      y+= big? s : 66;
+    }
+    const fo=lin(t,19.75,20);if(fo>0){x.fillStyle=`rgba(11,16,38,${fo})`;x.fillRect(0,0,W,H)}
+  }
+  // ===== S7 20.0-23.6 squares grid =====
+  else if(t<23.6){
+    x.fillStyle=NAVY;x.fillRect(0,0,W,H);
+    let label='',sub='';const lt=t-20;
+    if(lt<1.1){ // 4 corners
+      const p=eback(lin(lt,0,.35));[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j],k)=>sq(W/2+i*150,960+j*300,30*p,k==3?GOLD:'#d8d8de'));
+      label='1';sub='komanda';
+    }else if(lt<2.2){
+      const p=lin(lt,1.1,1.5);for(let i=0;i<8;i++)for(let j=0;j<12;j++){const d=(Math.abs(i-3.5)+Math.abs(j-5.5))/10;const pp=eback(cl((p-d*.6)*3));
+        if(pp>0)sq(W/2+(i-3.5)*120,960+(j-5.5)*130,26*pp,(i*7+j)%17==0?GOLD:'#d8d8de')}
+      label='7+';sub='xidmət sahəsi';
+    }else{
+      const p=lin(lt,2.2,2.6);for(let i=0;i<36;i++)for(let j=0;j<64;j++){const d=Math.hypot(i-17.5,(j-31.5)*.56)/36;const pp=cl((p-d*.7)*4);
+        if(pp>0)sq(15+i*30,15+j*30,20*pp,(i*13+j*7)%41==0?GOLD:'#d8d8de')}
+      label='1';sub='ünvan — bütün işlər';
+    }
+    const bw=Math.max(300,tw(sub,26,500,0)+80);x.fillStyle=NAVY;x.fillRect(W/2-bw/2,880,bw,180);
+    txt(label,W/2,995,110,{w:600,col:WHITE,align:'center'});txt(sub,W/2,1035,26,{w:500,col:'#b9bfd8',align:'center',ls:0});
+    sq(W/2+bw/2-20,1080,10);
+    const fo=lin(t,23.35,23.6);if(fo>0){x.fillStyle=`rgba(11,16,38,${fo})`;x.fillRect(0,0,W,H)}
+  }
+  // ===== S8 23.6-27.4 mosaic =====
+  else if(t<27.4){
+    darkBg(t);const lt=t-23.6;
+    x.save();x.beginPath();x.rect(0,0,W,1340);x.clip();
+    x.translate(W/2,700);x.rotate(-0.2);const z=1.35-0.25*eo(lin(lt,0,3.8));x.scale(z,z);x.translate(-lt*25,-lt*30);
+    for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const k=((i*3+j*5)%7+7)%7;const ap=eo(cl((lt*2.2)-Math.hypot(i,j)*.25));
+      if(ap>0)card(i*300+(j%2)*150,j*370,280,350,k,0,ap)}
+    x.restore();
+    const g=x.createLinearGradient(0,1150,0,1340);g.addColorStop(0,'rgba(11,16,38,0)');g.addColorStop(1,NAVY);x.fillStyle=g;x.fillRect(0,1150,W,190);
+    // typed bottom text
+    const L1='Hər iş — keyfiyətlə.',L2='Növbəti layihə sizinkidir';
+    const n1=Math.floor(lin(lt,.6,1.6)*L1.length),n2=Math.floor(lin(lt,1.7,2.9)*L2.length);
+    txt(L1.slice(0,n1),M,1480,62,{w:600,col:WHITE});
+    const w2=txt(L2.slice(0,n2),M,1565,62,{w:600,col:WHITE});
+    if(n2>=L2.length||Math.floor(lt*4)%2)sq(M+(n2?tw(L2.slice(0,n2),62):tw(L1.slice(0,n1),62))+16,n2?1557:1472,12);
+    const fo=lin(t,27.1,27.4);if(fo>0){x.fillStyle=`rgba(5,7,18,${fo})`;x.fillRect(0,0,W,H)}
+  }
+  // ===== S9 27.4-31 logo =====
+  else{
+    x.fillStyle='#05070F';x.fillRect(0,0,W,H);
+    const g0=x.createRadialGradient(W/2,820,40,W/2,820,900);g0.addColorStop(0,'rgba(40,52,105,.6)');g0.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g0;x.fillRect(0,0,W,H);
+    const lt=t-27.4;
+    const full='MEH-İnşaat';const n=Math.floor(lin(lt,0,.7)*full.length);
+    const mv=eio(lin(lt,1.0,1.6));
+    if(lt<1.6){const s=150;const sw=tw(full,s,700);
+      txt(full.slice(0,n),W/2-sw/2,1000-mv*0,s,{w:700,col:WHITE,a:1-mv});
+      sq(W/2-sw/2+tw(full.slice(0,n),s,700)+20,990,20,GOLD,1-mv);}
+    // logo
+    const lp=eback(lin(lt,1.0,1.7));
+    if(lp>0&&logo.complete){const R=330*lp;x.save();x.globalAlpha=lin(lt,1.0,1.3);
+      x.shadowColor='rgba(232,205,140,.45)';x.shadowBlur=80*lp;x.drawImage(logo,W/2-R,780-R,2*R,2*R);x.restore();
+      // shine sweep
+      const sh=lin(lt,1.9,2.6);if(sh>0&&sh<1){x.save();x.beginPath();x.arc(W/2,780,R,0,7);x.clip();
+        const sx=W/2-R+sh*2*R*1.4-R*.2;const gg=x.createLinearGradient(sx-120,0,sx+120,0);gg.addColorStop(0,'rgba(255,240,200,0)');gg.addColorStop(.5,'rgba(255,240,200,.35)');gg.addColorStop(1,'rgba(255,240,200,0)');
+        x.fillStyle=gg;x.fillRect(0,0,W,H);x.restore()}
+    }
+    const tp=eo(lin(lt,1.6,2.1));
+    const gt=x.createLinearGradient(0,1170,0,1260);gt.addColorStop(0,GOLD2);gt.addColorStop(1,GOLD);
+    txt('MEH-İNŞAAT MMC',W/2,1250+(1-tp)*30,92,{w:800,col:gt,align:'center',a:tp,blur:(1-tp)*10,ls:0});
+    const tp2=eo(lin(lt,1.9,2.4));
+    txt('TƏMİR VƏ TİKİNTİ XİDMƏTLƏRİ',W/2,1330,34,{w:500,col:WHITE,align:'center',a:tp2,ls:.12});
+    x.save();x.globalAlpha=tp2;x.fillStyle=GOLD;const lw=420*tp2;x.fillRect(W/2-lw/2,1380,lw,2);x.restore();
+    const tp3=eo(lin(lt,2.3,2.8));
+    txt('Tikinti · Təmir · Havalandırma · Kondisioner',W/2,1470,30,{w:500,col:'#b9bfd8',align:'center',a:tp3,ls:0});
+    txt('Elektrik · Taxta işləri · İşıq dirəkləri',W/2,1515,30,{w:500,col:'#b9bfd8',align:'center',a:tp3,ls:0});
+  }
+}
+window.render=render;
+window.ready=Promise.all([document.fonts.load('600 100px Inter'),document.fonts.load('700 100px Inter'),document.fonts.load('500 100px Inter'),document.fonts.load('800 100px Inter'),new Promise(r=>logo.complete?r():logo.onload=r)]);
+</script></body></html>
