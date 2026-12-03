@@ -1,5 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame, interpolate, Easing} from 'remotion';
+import {CAPTIONS} from './captions';
 import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/700.css';
 import '@fontsource/montserrat/800.css';
@@ -113,9 +114,6 @@ const Photo: React.FC<{s: Scene}> = ({s}) => {
         <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 55%, rgba(0,0,0,.78) 100%)'}} />
         {s.label && <LabelPill label={s.label} dur={s.dur} />}
         <Img src={staticFile('img/logo_badge.png')} style={{position: 'absolute', top: 130, left: 56, width: 116, height: 116, opacity: 0.9, filter: 'drop-shadow(0 6px 18px rgba(0,0,0,.5))'}} />
-        <div style={{position: 'absolute', left: 70, right: 70, bottom: 330}}>
-          <Words text={s.text} size={80} delay={s.enter === 'wipe' ? 20 : 12} dur={s.dur} />
-        </div>
       </AbsoluteFill>
       {line !== null && (
         <div style={{position: 'absolute', top: 0, bottom: 0, left: `${line}%`, width: 6, marginLeft: -3, background: GOLD, boxShadow: `0 0 30px 6px rgba(232,181,77,.6)`}} />
@@ -167,6 +165,34 @@ const Logo: React.FC<{s: Scene}> = ({s}) => {
   );
 };
 
+const Captions: React.FC = () => {
+  const f = useCurrentFrame();
+  const page = CAPTIONS.find((p) => f >= p.start && f < p.out);
+  if (!page) return null;
+  const fadeOut = interpolate(f, [page.out - 8, page.out], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  return (
+    <div style={{position: 'absolute', left: 70, right: 70, bottom: 330, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 22px', opacity: fadeOut}}>
+      {page.words.map((wd, i) => {
+        const hl = wd.w.includes('*');
+        const w = wd.w.replace(/\*/g, '');
+        const p = interpolate(f, [wd.f - 3, wd.f + 7], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+        const paint = interpolate(f, [wd.f + 2, wd.f + 16], [100, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease});
+        const base: React.CSSProperties = {
+          fontFamily: FONT, fontWeight: hl ? 800 : 600, fontSize: 78, lineHeight: 1.15, display: 'inline-block',
+          opacity: p, transform: `translateY(${(1 - p) * 24}px) scale(${0.94 + p * 0.06})`, filter: `blur(${(1 - p) * 6}px)`,
+        };
+        if (!hl) return <span key={i} style={{...base, color: '#fff', textShadow: '0 4px 24px rgba(0,0,0,.6)'}}>{w}</span>;
+        return (
+          <span key={i} style={{position: 'relative', ...base}}>
+            <span style={{color: '#fff', textShadow: '0 4px 24px rgba(0,0,0,.6)'}}>{w}</span>
+            <span style={{position: 'absolute', left: 0, top: 0, color: GOLD, clipPath: `inset(0 ${paint}% 0 0)`, textShadow: '0 0 28px rgba(232,181,77,.45)'}}>{w}</span>
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
 export const TemirReklam: React.FC = () => (
   <AbsoluteFill style={{background: '#000'}}>
     {S.map((s, i) => (
@@ -174,5 +200,6 @@ export const TemirReklam: React.FC = () => (
         {s.kind === 'photo' ? <Photo s={s} /> : s.kind === 'title' ? <Title s={s} /> : s.kind === 'logo' ? <Logo s={s} /> : <CTA s={s} />}
       </Sequence>
     ))}
+    <Captions />
   </AbsoluteFill>
 );
