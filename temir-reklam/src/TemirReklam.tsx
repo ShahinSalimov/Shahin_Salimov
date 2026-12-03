@@ -150,7 +150,7 @@ const CTA: React.FC<{s: Scene}> = ({s}) => {
           <div style={{color: '#fff', fontWeight: 600, fontSize: 56, marginBottom: 40}}>Evinizi də <span style={{color: GOLD, fontWeight: 800}}>dəyişək?</span></div>
           <Img src={staticFile('img/logo_badge.png')} style={{width: 210, height: 210, marginBottom: 28, filter: 'drop-shadow(0 10px 40px rgba(232,181,77,.25))'}} />
           <div style={{color: GOLD, fontWeight: 800, fontSize: 64, letterSpacing: 2, fontFamily: CAPS}}>MEH-İNŞAAT MMC</div>
-          <div style={{color: '#fff', fontWeight: 500, fontSize: 48, marginTop: 18, opacity: 0.9}}>[+994 XX XXX XX XX]</div>
+          <div style={{color: '#fff', fontWeight: 500, fontSize: 40, marginTop: 18, opacity: 0.85, letterSpacing: 1}}>Təmir və tikinti xidmətləri</div>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
