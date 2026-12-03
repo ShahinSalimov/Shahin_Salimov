@@ -38,7 +38,7 @@ const S: Scene[] = [
   {kind: 'photo', img: 'a5_hamam', dur: 95, enter: 'fade', label: 'SONRA', text: '*Qızılı* detallı hamam', o: [72, 62], s: [1.0, 1.2]},
   {kind: 'photo', img: 'a6_dush', dur: 80, enter: 'fade', label: 'SONRA', text: 'Yağış *duşu*', o: [72, 20], s: [1.0, 1.18]},
   {kind: 'photo', img: 'a7_lavabo', dur: 85, enter: 'fade', label: 'SONRA', text: 'Hər *detal* düşünülüb', o: [35, 55], s: [1.12, 1.0]},
-  {kind: 'cta', dur: 150, enter: 'fade', text: 'Açarı təhvil *təmir*'},
+  {kind: 'cta', dur: 150, enter: 'fade', text: 'Evinizi də *dəyişək?*'},
   {kind: 'logo', dur: 184, enter: 'fade', text: ''},
 ];
 
@@ -147,7 +147,6 @@ const CTA: React.FC<{s: Scene}> = ({s}) => {
         <Words text={s.text} size={100} delay={8} dur={s.dur + 20} stagger={10} />
         <div style={{width: `${line * 60}%`, height: 4, background: GOLD, borderRadius: 2}} />
         <div style={{opacity: c, transform: `translateY(${(1 - c) * 20}px)`, textAlign: 'center', fontFamily: FONT}}>
-          <div style={{color: '#fff', fontWeight: 600, fontSize: 56, marginBottom: 40}}>Evinizi də <span style={{color: GOLD, fontWeight: 800}}>dəyişək?</span></div>
           <Img src={staticFile('img/logo_badge.png')} style={{width: 210, height: 210, marginBottom: 28, filter: 'drop-shadow(0 10px 40px rgba(232,181,77,.25))'}} />
           <div style={{color: GOLD, fontWeight: 800, fontSize: 64, letterSpacing: 2, fontFamily: CAPS}}>MEH-İNŞAAT MMC</div>
           <div style={{color: '#fff', fontWeight: 500, fontSize: 40, marginTop: 18, opacity: 0.85, letterSpacing: 1}}>Təmir və tikinti xidmətləri</div>
