@@ -1,5 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame, interpolate, Easing} from 'remotion';
+import {CAPTIONS} from './captions';
 import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/600.css';
 import '@fontsource/montserrat/700.css';
@@ -118,9 +119,6 @@ const Photo: React.FC<{s: Scene}> = ({s}) => {
         <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%)'}} />
         <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 55%, rgba(0,0,0,.78) 100%)'}} />
         {s.label && <LabelPill label={s.label} gold={s.gold} dur={s.dur} />}
-        <div style={{position: 'absolute', left: 70, right: 70, bottom: 330}}>
-          <Words text={s.text} size={80} delay={s.enter === 'wipe' ? 20 : 12} dur={s.dur} />
-        </div>
         <Watermark />
       </AbsoluteFill>
       {line !== null && (
@@ -173,6 +171,34 @@ const Logo: React.FC = () => {
   );
 };
 
+const Captions: React.FC = () => {
+  const f = useCurrentFrame();
+  const page = CAPTIONS.find((p) => f >= p.start && f < p.out);
+  if (!page) return null;
+  const fadeOut = interpolate(f, [page.out - 8, page.out], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  return (
+    <div style={{position: 'absolute', left: 70, right: 70, bottom: 330, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 22px', opacity: fadeOut}}>
+      {page.words.map((wd, i) => {
+        const hl = wd.w.includes('*');
+        const w = wd.w.replace(/\*/g, '');
+        const p = interpolate(f, [wd.f - 3, wd.f + 7], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+        const paint = interpolate(f, [wd.f + 2, wd.f + 16], [100, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease});
+        const base: React.CSSProperties = {
+          fontFamily: FONT, fontWeight: hl ? 800 : 600, fontSize: 78, lineHeight: 1.15, display: 'inline-block',
+          opacity: p, transform: `translateY(${(1 - p) * 24}px) scale(${0.94 + p * 0.06})`, filter: `blur(${(1 - p) * 6}px)`,
+        };
+        if (!hl) return <span key={i} style={{...base, color: '#fff', textShadow: '0 4px 24px rgba(0,0,0,.6)'}}>{w}</span>;
+        return (
+          <span key={i} style={{position: 'relative', ...base}}>
+            <span style={{color: '#fff', textShadow: '0 4px 24px rgba(0,0,0,.6)'}}>{w}</span>
+            <span style={{position: 'absolute', left: 0, top: 0, color: GOLD, clipPath: `inset(0 ${paint}% 0 0)`, textShadow: '0 0 28px rgba(232,181,77,.45)'}}>{w}</span>
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
 export const QabaInsaat: React.FC = () => (
   <AbsoluteFill style={{background: '#000'}}>
     {S.map((s, i) => (
@@ -180,5 +206,6 @@ export const QabaInsaat: React.FC = () => (
         {s.kind === 'photo' ? <Photo s={s} /> : s.kind === 'title' ? <Title s={s} /> : s.kind === 'logo' ? <Logo /> : <CTA s={s} />}
       </Sequence>
     ))}
+    <Captions />
   </AbsoluteFill>
 );
