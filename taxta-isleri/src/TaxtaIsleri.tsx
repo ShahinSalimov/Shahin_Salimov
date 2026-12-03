@@ -1,4 +1,5 @@
 import React from 'react';
+import {CAPTIONS} from './captions';
 import {AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame, interpolate, Easing} from 'remotion';
 import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/600.css';
@@ -33,14 +34,14 @@ export const S: Scene[] = [
   {kind: 'title', dur: 66, enter: 'fade', text: 'Digər *taxta* işlərimiz'},
   {kind: 'photo', img: 'b01_tag', dur: 84, enter: 'fade', label: 'TAVAN', text: 'Taxta tavan, *tağlı* pəncərə', box: 1150, pan: [50, 50], o: [50, 45], s: [1.0, 1.12]},
   {kind: 'photo', img: 'b02_gunbez', dur: 84, enter: 'fade', label: 'GÜNBƏZ', text: '*Kərpic* günbəz, taxta çilçıraq', box: 1260, o: [50, 40], s: [1.0, 1.12]},
-  {kind: 'photo', img: 'b03_zal', dur: 84, enter: 'fade', label: 'ZAL', text: 'Geniş zalda *hörmə* tavan', box: 1150, pan: [65, 35], o: [50, 40], s: [1.0, 1.06]},
   {kind: 'photo', img: 'b04_detal', dur: 84, enter: 'fade', label: 'DETAL', text: 'Əl işi *naxışlı* çərçivələr', box: 1150, pan: [30, 60], o: [50, 50], s: [1.08, 1.0]},
-  {kind: 'photo', img: 'b05_horme', dur: 84, enter: 'fade', label: 'TAVAN', text: '*Hörmə* taxta tavan', box: 1150, pan: [50, 50], o: [50, 45], s: [1.0, 1.14]},
+  {kind: 'photo', img: 'b03_zal', dur: 84, enter: 'fade', label: 'ZAL', text: 'Geniş zalda *hörmə* tavan', box: 1150, pan: [65, 35], o: [50, 40], s: [1.0, 1.06]},
+  {kind: 'photo', img: 'b05_horme', dur: 60, enter: 'fade', label: 'TAVAN', text: '*Hörmə* taxta tavan', box: 1150, pan: [50, 50], o: [50, 45], s: [1.0, 1.14]},
   {kind: 'photo', img: 'b06_cardaq', dur: 84, enter: 'fade', label: 'ÇARDAQ', text: 'Çardaqda *hörmə* tavan', box: 1150, pan: [50, 50], o: [50, 40], s: [1.0, 1.12]},
   {kind: 'photo', img: 'b07_cardaq2', dur: 84, enter: 'fade', label: 'ÇARDAQ', text: '*Antik* taxta üzlük', box: 1150, pan: [35, 65], o: [50, 40], s: [1.0, 1.06]},
   {kind: 'photo', img: 'b08_cardaq3', dur: 84, enter: 'fade', label: 'ÇARDAQ', text: 'Hər küncdə *dəqiqlik*', box: 1150, pan: [60, 40], o: [50, 50], s: [1.06, 1.0]},
   {kind: 'photo', img: 'b09_doseme', dur: 96, enter: 'wipe', label: 'DÖŞƏMƏ', gold: true, text: '*Yolka* naxışlı taxta döşəmə', box: 1150, pan: [40, 60], o: [50, 55], s: [1.0, 1.1]},
-  {kind: 'cta', dur: 140, enter: 'fade', text: ''},
+  {kind: 'cta', dur: 200, enter: 'fade', text: ''},
   {kind: 'logo', dur: 184, enter: 'fade', text: ''},
 ];
 
@@ -96,7 +97,7 @@ const Watermark: React.FC<{left?: boolean}> = ({left}) => (
   <Img src={staticFile('img/logo_badge.png')} style={{position: 'absolute', top: 60, ...(left ? {left: 50} : {right: 50}), width: 120, height: 120, opacity: 0.9, filter: 'drop-shadow(0 4px 14px rgba(0,0,0,.5))'}} />
 );
 
-const Photo: React.FC<{s: Scene}> = ({s}) => {
+const Photo: React.FC<{s: Scene; voice?: boolean}> = ({s, voice}) => {
   const f = useCurrentFrame();
   const t = interpolate(f, [0, s.dur], [0, 1], {extrapolateRight: 'clamp', easing: ease});
   const scale = s.s![0] + (s.s![1] - s.s![0]) * t;
@@ -127,7 +128,7 @@ const Photo: React.FC<{s: Scene}> = ({s}) => {
         <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 55%, rgba(0,0,0,.78) 100%)'}} />
         {s.label && <LabelPill label={s.label} gold={s.gold} dur={s.dur} />}
         <Watermark left={s.wmLeft} />
-        <div style={{position: 'absolute', left: 70, right: 70, bottom: 230}}><Words text={s.text} size={74} delay={s.enter === 'wipe' ? 20 : 12} dur={s.dur} /></div>
+        {!voice && <div style={{position: 'absolute', left: 70, right: 70, bottom: 230}}><Words text={s.text} size={74} delay={s.enter === 'wipe' ? 20 : 12} dur={s.dur} /></div>}
       </AbsoluteFill>
       {line !== null && (
         <div style={{position: 'absolute', top: 0, bottom: 0, left: `${line}%`, width: 6, marginLeft: -3, background: GOLD, boxShadow: `0 0 30px 6px rgba(232,181,77,.6)`}} />
@@ -179,12 +180,41 @@ const Logo: React.FC = () => {
   );
 };
 
-export const TaxtaIsleri: React.FC = () => (
+const Captions: React.FC = () => {
+  const f = useCurrentFrame();
+  const page = CAPTIONS.find((p) => f >= p.start && f < p.out);
+  if (!page) return null;
+  const fadeOut = interpolate(f, [page.out - 8, page.out], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  return (
+    <div style={{position: 'absolute', left: 70, right: 70, bottom: 330, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 22px', opacity: fadeOut}}>
+      {page.words.map((wd, i) => {
+        const hl = wd.w.includes('*');
+        const w = wd.w.replace(/\*/g, '');
+        const p = interpolate(f, [wd.f - 3, wd.f + 7], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+        const paint = interpolate(f, [wd.f + 2, wd.f + 16], [100, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease});
+        const base: React.CSSProperties = {
+          fontFamily: FONT, fontWeight: hl ? 800 : 600, fontSize: 78, lineHeight: 1.15, display: 'inline-block',
+          opacity: p, transform: `translateY(${(1 - p) * 24}px) scale(${0.94 + p * 0.06})`, filter: `blur(${(1 - p) * 6}px)`,
+        };
+        if (!hl) return <span key={i} style={{...base, color: '#fff', textShadow: '0 4px 24px rgba(0,0,0,.6)'}}>{w}</span>;
+        return (
+          <span key={i} style={{position: 'relative', ...base}}>
+            <span style={{color: '#fff', textShadow: '0 4px 24px rgba(0,0,0,.6)'}}>{w}</span>
+            <span style={{position: 'absolute', left: 0, top: 0, color: GOLD, clipPath: `inset(0 ${paint}% 0 0)`, textShadow: '0 0 28px rgba(232,181,77,.45)'}}>{w}</span>
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
+export const TaxtaIsleri: React.FC<{voice?: boolean}> = ({voice}) => (
   <AbsoluteFill style={{background: '#000'}}>
     {S.map((s, i) => (
       <Sequence key={i} from={starts[i]} durationInFrames={s.dur}>
-        {s.kind === 'photo' ? <Photo s={s} /> : s.kind === 'title' ? <Title s={s} /> : s.kind === 'logo' ? <Logo /> : <CTA s={s} />}
+        {s.kind === 'photo' ? <Photo s={s} voice={voice} /> : s.kind === 'title' ? <Title s={s} /> : s.kind === 'logo' ? <Logo /> : <CTA s={s} />}
       </Sequence>
     ))}
+    {voice && <Captions />}
   </AbsoluteFill>
 );
