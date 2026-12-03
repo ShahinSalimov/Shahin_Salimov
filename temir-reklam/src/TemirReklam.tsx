@@ -38,7 +38,7 @@ const S: Scene[] = [
   {kind: 'photo', img: 'a5_hamam', dur: 95, enter: 'fade', label: 'SONRA', text: '*Qızılı* detallı hamam', o: [72, 62], s: [1.0, 1.2]},
   {kind: 'photo', img: 'a6_dush', dur: 80, enter: 'fade', label: 'SONRA', text: 'Yağış *duşu*', o: [72, 20], s: [1.0, 1.18]},
   {kind: 'photo', img: 'a7_lavabo', dur: 85, enter: 'fade', label: 'SONRA', text: 'Hər *detal* düşünülüb', o: [35, 55], s: [1.12, 1.0]},
-  {kind: 'cta', dur: 150, enter: 'fade', text: 'Evinizi də *dəyişək?*'},
+  {kind: 'cta', dur: 150, enter: 'fade', text: ''},
   {kind: 'logo', dur: 184, enter: 'fade', text: ''},
 ];
 
@@ -138,17 +138,16 @@ const CTA: React.FC<{s: Scene}> = ({s}) => {
   const f = useCurrentFrame();
   const o = interpolate(f, [0, OVER.fade], [0, 1], {extrapolateRight: 'clamp'});
   const bg = interpolate(f, [0, s.dur], [1.12, 1.0]);
-  const line = interpolate(f, [40, 70], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease});
-  const c = interpolate(f, [70, 90], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const line = interpolate(f, [30, 60], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease});
+  const c = interpolate(f, [12, 34], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{opacity: o, background: '#070707'}}>
       <Img src={staticFile('img/a2_dehliz.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${bg})`, filter: 'blur(14px) brightness(.35)'}} />
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: '0 80px', gap: 50}}>
-        <Words text={s.text} size={100} delay={8} dur={s.dur + 20} stagger={10} />
-        <div style={{width: `${line * 60}%`, height: 4, background: GOLD, borderRadius: 2}} />
         <div style={{opacity: c, transform: `translateY(${(1 - c) * 20}px)`, textAlign: 'center', fontFamily: FONT}}>
-          <Img src={staticFile('img/logo_badge.png')} style={{width: 210, height: 210, marginBottom: 28, filter: 'drop-shadow(0 10px 40px rgba(232,181,77,.25))'}} />
-          <div style={{color: GOLD, fontWeight: 800, fontSize: 64, letterSpacing: 2, fontFamily: CAPS}}>MEH-İNŞAAT MMC</div>
+          <Img src={staticFile('img/logo_badge.png')} style={{width: 300, height: 300, marginBottom: 40, filter: 'drop-shadow(0 10px 40px rgba(232,181,77,.25))'}} />
+          <div style={{color: GOLD, fontWeight: 800, fontSize: 72, letterSpacing: 2, fontFamily: CAPS}}>MEH-İNŞAAT MMC</div>
+          <div style={{width: `${line * 100}%`, height: 4, background: GOLD, borderRadius: 2, margin: '26px auto 0'}} />
           <div style={{color: '#fff', fontWeight: 500, fontSize: 40, marginTop: 18, opacity: 0.85, letterSpacing: 1}}>Təmir və tikinti xidmətləri</div>
         </div>
       </AbsoluteFill>
