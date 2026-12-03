@@ -1,0 +1,59 @@
+@font-face { font-family: "IS-A"; src: url("../fonts/is-a.woff2") format("woff2"); }
+@font-face { font-family: "IS-B"; src: url("../fonts/is-b.woff2") format("woff2"); }
+@font-face { font-family: "Lora Italic"; src: url("../fonts/Lora-Italic.woff2") format("woff2"); font-style: italic; }
+
+:root {
+  --bg: #F4F0E8;
+  --ink: #131313;
+  --muted: #8A867E;
+  --accent: #FF5A36;      /* coral: energy / "viral" */
+  --accent-soft: #FFE1D8;
+  --mint: #CFE6D4;
+  --lilac: #DCCFF6;
+  --peach: #F7E3C2;
+  --card: #FFFFFF;
+  --display: "Inter Display", "Inter", sans-serif;
+  --serif: "IS-A", "Lora Italic", serif;
+  --mono: "JetBrains Mono", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent; }
+
+.canvas {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--display);
+}
+
+/* soft blurred color blobs, like the reference */
+.blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .85; }
+.grain {
+  position: absolute; inset: 0; pointer-events: none; opacity: .35;
+  background-image: radial-gradient(rgba(0,0,0,.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.h-black { font-weight: 900; letter-spacing: -0.045em; line-height: .88; text-transform: uppercase; }
+.serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+.mono { font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: .5em;
+  background: var(--card); border-radius: 999px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.06), 0 1px 0 rgba(0,0,0,.04);
+  font-weight: 700;
+}
+.chip .dot { width: .55em; height: .55em; border-radius: 50%; background: var(--accent); }
+
+.card {
+  background: var(--card); border-radius: 28px;
+  box-shadow: 0 30px 80px rgba(40,30,20,.12), 0 2px 0 rgba(0,0,0,.03);
+}
+.outline-num {
+  position: absolute; font-weight: 900; color: transparent;
+  -webkit-text-stroke: 3px rgba(19,19,19,.09); letter-spacing: -0.06em; line-height: .8;
+}
+.underline { height: 10px; border-radius: 6px; background: var(--accent); }
