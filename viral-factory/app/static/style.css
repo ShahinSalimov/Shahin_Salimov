@@ -1,0 +1,50 @@
+:root { --bg: #0d0f14; --card: #161a22; --line: #262c38; --tx: #e8ebf1; --mut: #8a93a6; --acc: #ffb020; --ok: #36d399; --bad: #ff5c6c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--tx); font: 14px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+header { display: flex; gap: 20px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 2; flex-wrap: wrap; }
+header b { color: var(--acc); font-size: 17px; }
+nav button { background: none; border: 0; color: var(--mut); padding: 6px 10px; cursor: pointer; font-size: 14px; border-radius: 6px; }
+nav button.on { color: var(--tx); background: var(--card); }
+main { padding: 20px; max-width: 1200px; margin: auto; }
+.tab { display: none; } .tab.on { display: block; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+.card h3 { margin: 0 0 10px; font-size: 15px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.big { font-size: 17px; }
+.muted { color: var(--mut); font-size: 13px; }
+.err { color: var(--bad); font-size: 13px; white-space: pre-wrap; }
+input, select, textarea { background: #0f1218; color: var(--tx); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; font: inherit; width: 100%; margin: 4px 0; }
+input[type=checkbox] { width: auto; margin-right: 6px; }
+button, .btn { background: var(--acc); color: #111; border: 0; border-radius: 7px; padding: 8px 14px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; font-size: 13px; }
+button.ghost, .btn.ghost { background: transparent; color: var(--tx); border: 1px solid var(--line); font-weight: 500; }
+button.danger { color: var(--bad); }
+button:disabled { opacity: .5; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.row input, .row select { width: auto; flex: 1; min-width: 140px; }
+.row textarea { flex-basis: 100%; }
+.right { margin-left: auto; }
+form#refform button, form#styleform button { margin-top: 6px; }
+.formgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 16px; align-items: end; }
+.formgrid label { display: block; color: var(--mut); font-size: 13px; }
+.days label { display: inline-block; margin-right: 8px; color: var(--tx); }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 99px; background: #222837; font-size: 12px; margin: 2px 0; }
+.s-ready { background: #1d3b2f; color: var(--ok); } .s-scheduled { background: #2b2a52; color: #a5a3ff; }
+.s-uploaded { background: #3b1d1d; color: #ff8a8a; } .s-failed { background: #4a1820; color: var(--bad); }
+.s-rendering, .s-queued { background: #3d3216; color: var(--acc); }
+.log { max-height: 340px; overflow: auto; font-size: 13px; }
+.refcard { display: flex; gap: 14px; align-items: flex-start; }
+.refcard img { width: 280px; border-radius: 6px; }
+.style.off { opacity: .55; }
+.style details { margin: 6px 0; color: var(--mut); }
+.vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.vcard { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.vcard img, .vcard .ph { width: 100%; aspect-ratio: 9/16; object-fit: cover; cursor: pointer; background: #000; display: flex; align-items: center; justify-content: center; color: var(--mut); }
+.vcard.long img, .vcard.long .ph { aspect-ratio: 16/9; }
+.vbody { padding: 10px; }
+.vt { font-weight: 600; margin: 4px 0; }
+.manual { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+dialog { background: var(--card); color: var(--tx); border: 1px solid var(--line); border-radius: 12px; max-width: 900px; width: 95vw; }
+dialog video { width: 100%; max-height: 70vh; background: #000; }
+body.login { display: grid; place-items: center; height: 100vh; }
+body.login .card { width: 300px; }
+@media (max-width: 700px) { .refcard { flex-direction: column; } .refcard img { width: 100%; } }

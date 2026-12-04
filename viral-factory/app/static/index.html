@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viral Factory</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <b>Viral Factory</b>
+  <nav id="tabs">
+    <button data-tab="home" class="on">Panel</button>
+    <button data-tab="refs">Referanslar</button>
+    <button data-tab="styles">Stillər</button>
+    <button data-tab="videos">Videolar</button>
+    <button data-tab="plan">Plan</button>
+    <button data-tab="publish">Yayım</button>
+    <button data-tab="settings">Ayarlar</button>
+  </nav>
+</header>
+<main>
+
+<section id="home" class="tab on">
+  <div class="grid3">
+    <div class="card"><h3>İndi işlənir</h3><div id="current" class="big">—</div><div id="queue" class="muted"></div></div>
+    <div class="card"><h3>Videolar</h3><div id="counts"></div></div>
+    <div class="card"><h3>Avtopilot</h3>
+      <label><input type="checkbox" id="ap_on"> Planı avtomatik doldur (ideya → render → plana yerləşdir)</label>
+      <label><input type="checkbox" id="ap_up"> Hazır videoları YouTube-a avtomatik yüklə (30 dəq-dən bir)</label>
+      <p class="muted">Proqram açıq olduqca işləyir. Bağlasanız, növbəti dəfə açanda qaldığı yerdən davam edir.</p>
+    </div>
+  </div>
+  <div class="card" id="manualbox" hidden><h3>Sizin cavabınız gözlənilir (manual rejim)</h3><div id="manual"></div></div>
+  <div class="card"><h3>Jurnal</h3><div id="log" class="log"></div></div>
+</section>
+
+<section id="refs" class="tab">
+  <div class="card">
+    <h3>Viral video əlavə et</h3>
+    <form id="refform">
+      <input name="name" placeholder="Ad (məs. balls, motivation, 8bit)">
+      <input name="url" placeholder="Link (YouTube / TikTok / Instagram) — və ya aşağıdan fayl seçin">
+      <input type="file" name="file" accept="video/*">
+      <textarea name="note" rows="2" placeholder="Bu videoda nəyi bəyəndiniz? Hansı mövzularda istəyirsiniz? (məs. 'maşınların necə işlədiyini izah etsin')"></textarea>
+      <button>Əlavə et və analiz et</button>
+    </form>
+    <p class="muted">Referans yalnız stil və məntiq üçün analiz olunur. Hazırlanan videolar yeni ideya, yeni mətn, öz vizual və öz səsi ilə olur — kopya deyil.</p>
+  </div>
+  <div id="reflist"></div>
+</section>
+
+<section id="styles" class="tab">
+  <div class="card">
+    <h3>Hazır stildən yeni stil</h3>
+    <form id="styleform" class="row">
+      <input name="name" placeholder="Ad">
+      <select name="renderer" id="rendsel"></select>
+      <select name="format"><option value="short">Short (9:16)</option><option value="long">Uzun (16:9)</option><option value="both">Hər ikisi</option></select>
+      <textarea name="instructions" rows="2" placeholder="Göstəriş: mövzular, ton, nəyə diqqət etsin"></textarea>
+      <button>Yarat</button>
+    </form>
+  </div>
+  <div id="stylelist"></div>
+</section>
+
+<section id="videos" class="tab">
+  <div class="row filters">
+    <select id="vfilter"><option value="">Hamısı</option><option>queued</option><option>rendering</option><option>ready</option><option>scheduled</option><option>uploaded</option><option>failed</option></select>
+  </div>
+  <div id="videolist" class="vgrid"></div>
+</section>
+
+<section id="plan" class="tab">
+  <div class="card">
+    <h3>Aylıq yayım planı</h3>
+    <form id="planform" class="formgrid">
+      <label>Başlama tarixi <input type="date" name="start_date"></label>
+      <label>Gün sayı <input type="number" name="days" min="1" max="90"></label>
+      <label>Saat qurşağı <input name="timezone"></label>
+      <label>Short saatları (vergüllə) <input name="short_times" placeholder="10:00, 19:00"></label>
+      <label>Uzun video günləri <span class="days" id="lw"></span></label>
+      <label>Uzun video saatı <input name="long_time"></label>
+      <button>Planı yadda saxla</button>
+    </form>
+    <p id="plansum" class="big"></p>
+    <div class="row">
+      <button id="fill">Çatışmayan videoları hazırla</button>
+      <button id="assign" class="ghost">Hazır videoları plana yerləşdir</button>
+    </div>
+    <p class="muted">"Çatışmayan videoları hazırla" aktiv stillər arasında növbə ilə ideya yazdırır və render edir. Hər ideya əvvəlkilərdən fərqli olur, təkrar yoxlanılır.</p>
+  </div>
+</section>
+
+<section id="publish" class="tab">
+  <div class="card">
+    <h3>Yol 1 · YouTube API (avtomatik)</h3>
+    <ol>
+      <li>client_secret.json yükləyin (README → "YouTube API"): <input type="file" id="cs" accept=".json"> <span id="csok"></span></li>
+      <li><button id="ytconnect">YouTube hesabını qoş</button> <span id="ytok"></span></li>
+      <li><button id="ytupload">Planlanmış videoları indi yüklə</button> <span id="quota" class="muted"></span></li>
+    </ol>
+    <p class="muted">Videolar "private" yüklənir və <b>publishAt</b> vaxtı qoyulur: YouTube onları təyin olunmuş saatda özü yayımlayır. Server və ya kompüterin açıq qalması lazım deyil. Gündəlik limit ≈ 6 yükləmə (API kvotası).</p>
+  </div>
+  <div class="card">
+    <h3>Yol 2 · YouTube Studio (API-siz)</h3>
+    <button id="export">Planlanmış videoları qovluğa ixrac et</button> <span id="exportres"></span>
+    <p class="muted">Hər gün üçün qovluq yaranır: MP4 + başlıq/təsvir/teqlər/vaxt olan .txt. YouTube Studio → Create → Upload videos (bir dəfəyə 15 fayl) → Visibility → Schedule.</p>
+  </div>
+</section>
+
+<section id="settings" class="tab">
+  <div class="card">
+    <form id="setform" class="formgrid">
+      <label>Beyin (ideya + ssenari)
+        <select name="brain">
+          <option value="claude_cli">Claude Code (Claude abunəliyiniz, API açarı lazım deyil)</option>
+          <option value="manual">Manual (pulsuz: prompt-u claude.ai-yə özünüz yapışdırırsınız)</option>
+          <option value="anthropic">Anthropic API açarı</option>
+        </select></label>
+      <label>Claude Code modeli (boş = default) <input name="claude_cli_model" placeholder="opus / sonnet"></label>
+      <label>Anthropic API açarı <input name="anthropic_key" type="password"></label>
+      <label>Anthropic modeli <input name="anthropic_model"></label>
+      <label>Video dili <input name="language" placeholder="English / Azerbaijani / Turkish"></label>
+      <label>Səs (edge-tts, pulsuz; boş = səssiz)
+        <input name="voice" list="voices"></label>
+      <datalist id="voices">
+        <option value="en-US-GuyNeural"><option value="en-US-AndrewNeural"><option value="en-US-AriaNeural">
+        <option value="en-GB-RyanNeural"><option value="az-AZ-BabekNeural"><option value="az-AZ-BanuNeural">
+        <option value="tr-TR-AhmetNeural"><option value="tr-TR-EmelNeural"><option value="ru-RU-DmitryNeural">
+      </datalist>
+      <label>Keyfiyyət <select name="quality"><option value="1080">1080p</option><option value="720">720p (daha sürətli)</option></select></label>
+      <button>Yadda saxla</button>
+    </form>
+    <p id="clistatus" class="muted"></p>
+  </div>
+</section>
+
+</main>
+<dialog id="player"><video id="pv" controls playsinline></video><div id="pinfo"></div><button onclick="player.close();pv.pause()">Bağla</button></dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>
