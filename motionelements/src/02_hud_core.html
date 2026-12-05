@@ -1,0 +1,87 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Holographic AI HUD Core</title></head><body>
+<script src="lib.js"></script>
+<script>
+const { c, ctx } = setup();
+const R = rng(42); const CX = 960, CY = 540;
+const C1 = '0,230,255', C2 = '255,150,40';
+// ring definitions: radius, kind, turns per loop, width, color
+const rings = [
+  { r: 120, k: 'ticks', n: 72, turns: -2, w: 1.5, c: C1 },
+  { r: 150, k: 'arcs', segs: [[0, .22], [.3, .42], [.5, .8], [.86, .95]], turns: 1, w: 6, c: C1 },
+  { r: 178, k: 'dash', n: 120, turns: -1, w: 2, c: C1 },
+  { r: 215, k: 'arcs', segs: [[.05, .15], [.55, .65]], turns: 2, w: 10, c: C2 },
+  { r: 245, k: 'ticks', n: 180, turns: 1, w: 1, c: C1, long: 6 },
+  { r: 290, k: 'arcs', segs: [[0, .33], [.36, .62], [.66, .97]], turns: -1, w: 2, c: C1 },
+  { r: 330, k: 'dash', n: 48, turns: 1, w: 4, c: C1 },
+  { r: 380, k: 'arcs', segs: [[.1, .4], [.6, .9]], turns: -1, w: 1.2, c: C1 },
+  { r: 420, k: 'ticks', n: 36, turns: 0, w: 2, c: C1, long: 14 },
+];
+const sats = [{ r: 290, turns: -3, ph: 0 }, { r: 380, turns: 2, ph: .5 }, { r: 215, turns: 4, ph: .25 }, { r: 178, turns: -2, ph: .7 }];
+const bars = []; for (let i = 0; i < 18; i++) bars.push({ ph: R(), m: 1 + Math.floor(R() * 4), a: R() });
+const hex = []; for (let y = -1; y < 30; y++) for (let x = -1; x < 50; x++) hex.push({ x: x * 42 + (y % 2) * 21, y: y * 36.4 });
+const digits = []; for (let i = 0; i < 12; i++) digits.push(R());
+function arc(r, a0, a1) { ctx.beginPath(); ctx.arc(CX, CY, r, a0, a1); ctx.stroke(); }
+function hexPath(x, y, s) { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = TAU * i / 6 + Math.PI / 6; ctx.lineTo(x + s * Math.cos(a), y + s * Math.sin(a)); } ctx.closePath(); }
+function panel(x, y, w, h, p, side) {
+  ctx.strokeStyle = `rgba(${C1},0.5)`; ctx.lineWidth = 1; ctx.strokeRect(x, y, w, h);
+  ctx.fillStyle = `rgba(${C1},0.04)`; ctx.fillRect(x, y, w, h);
+  // corner brackets
+  ctx.strokeStyle = `rgba(${C1},1)`; ctx.lineWidth = 2;
+  [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(([a, b, sx, sy]) => { ctx.beginPath(); ctx.moveTo(a + 14 * sx, b); ctx.lineTo(a, b); ctx.lineTo(a, b + 14 * sy); ctx.stroke(); });
+}
+window.renderFrame = function (t) {
+  const p = t / T; ctx.setTransform(S, 0, 0, S, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  const bg = ctx.createRadialGradient(CX, CY, 0, CX, CY, 1100); bg.addColorStop(0, '#062433'); bg.addColorStop(.55, '#020d16'); bg.addColorStop(1, '#000306');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1920, 1080);
+  // hex grid with radial energy wave
+  ctx.lineWidth = 1;
+  for (const h of hex) {
+    const d = Math.hypot(h.x - CX, h.y - CY); const wv = Math.max(0, Math.sin(TAU * (d / 700 - 2 * p))); const a = 0.03 + 0.12 * wv ** 6;
+    ctx.strokeStyle = `rgba(${C1},${a})`; hexPath(h.x, h.y, 20); ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  const pulse = 0.7 + 0.3 * Math.sin(TAU * 3 * p);
+  const cg = ctx.createRadialGradient(CX, CY, 0, CX, CY, 520); cg.addColorStop(0, `rgba(0,200,255,${.35 * pulse})`); cg.addColorStop(.3, `rgba(0,120,200,.12)`); cg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = cg; ctx.fillRect(0, 0, 1920, 1080);
+  // radar sweep (2 turns per loop)
+  const sa = TAU * 2 * p;
+  for (let i = 0; i < 60; i++) { ctx.strokeStyle = `rgba(${C1},${0.22 * (1 - i / 60) ** 2})`; ctx.lineWidth = 6; const a = sa - i * 0.012; ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(CX + Math.cos(a) * 410, CY + Math.sin(a) * 410); ctx.stroke(); }
+  // rings
+  ctx.shadowColor = `rgba(${C1},0.9)`; ctx.shadowBlur = 12;
+  for (const g of rings) {
+    const rot = TAU * g.turns * p; ctx.strokeStyle = `rgba(${g.c},0.9)`; ctx.lineWidth = g.w; ctx.shadowColor = `rgba(${g.c},0.9)`;
+    if (g.k === 'arcs') g.segs.forEach(([a, b]) => arc(g.r, rot + TAU * a, rot + TAU * b));
+    else if (g.k === 'dash') { for (let i = 0; i < g.n; i += 1) { if (i % 3 === 2) continue; const a = rot + TAU * i / g.n; arc(g.r, a, a + TAU / g.n * 0.6); } }
+    else { ctx.beginPath(); for (let i = 0; i < g.n; i++) { const a = rot + TAU * i / g.n; const L = (g.long && i % 5 === 0) ? g.long : 4; ctx.moveTo(CX + Math.cos(a) * g.r, CY + Math.sin(a) * g.r); ctx.lineTo(CX + Math.cos(a) * (g.r + L), CY + Math.sin(a) * (g.r + L)); } ctx.stroke(); }
+  }
+  // satellites
+  for (const s of sats) { const a = TAU * (s.turns * p + s.ph); const x = CX + Math.cos(a) * s.r, y = CY + Math.sin(a) * s.r; ctx.globalAlpha = 1; ctx.drawImage(glow(255, 190, 80), x - 16, y - 16, 32, 32); ctx.drawImage(glow(255, 160, 60), x - 40, y - 40, 80, 80); }
+  ctx.shadowBlur = 0;
+  // expanding shockwave rings from core
+  for (let k = 0; k < 3; k++) { const u = frac(3 * p + k / 3); ctx.strokeStyle = `rgba(${C1},${0.6 * (1 - u)})`; ctx.lineWidth = 3 * (1 - u) + .5; arc(40 + u * 420, 0, TAU); }
+  // core
+  const cs = 70 + 8 * Math.sin(TAU * 6 * p); ctx.drawImage(glow(0, 220, 255, 128, .25), CX - cs * 2, CY - cs * 2, cs * 4, cs * 4);
+  ctx.drawImage(glow(180, 250, 255, 128, .4), CX - cs * .7, CY - cs * .7, cs * 1.4, cs * 1.4);
+  ctx.strokeStyle = `rgba(${C1},0.9)`; ctx.lineWidth = 2; ctx.save(); ctx.translate(CX, CY); ctx.rotate(-TAU * p);
+  ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = TAU * i / 6; ctx.lineTo(Math.cos(a) * 92, Math.sin(a) * 92); } ctx.closePath(); ctx.stroke(); ctx.restore();
+  // side panels
+  ctx.globalCompositeOperation = 'source-over';
+  panel(90, 300, 330, 480, p); panel(1500, 300, 330, 480, p);
+  ctx.globalCompositeOperation = 'lighter';
+  bars.forEach((b, i) => { const v = 0.15 + 0.85 * (0.5 + 0.5 * Math.sin(TAU * (b.m * p + b.ph))) ** 2; const y = 330 + i * 24; ctx.fillStyle = `rgba(${i % 5 === 3 ? C2 : C1},0.8)`; ctx.fillRect(115, y, 280 * v, 12); ctx.fillStyle = `rgba(${C1},0.12)`; ctx.fillRect(115 + 280 * v, y, 280 * (1 - v), 12); });
+  // waveform panel (right)
+  for (let L = 0; L < 3; L++) { ctx.strokeStyle = `rgba(${L === 1 ? C2 : C1},${0.9 - L * 0.25})`; ctx.lineWidth = 2; ctx.beginPath();
+    for (let x = 0; x <= 280; x += 2) { const u = x / 280; const y = 400 + L * 130 + 40 * Math.sin(TAU * (u * (2 + L) - (L + 1) * p)) * Math.sin(TAU * (u * 0.5 + p)) + 10 * Math.sin(TAU * (u * 9 + 4 * p)); x === 0 ? ctx.moveTo(1525 + x, y) : ctx.lineTo(1525 + x, y); } ctx.stroke(); }
+  // percentage readout (loops: value derived from p)
+  ctx.font = '600 44px monospace'; ctx.fillStyle = `rgba(${C1},0.95)`; ctx.textAlign = 'center';
+  const pct = Math.round(50 + 49 * Math.sin(TAU * p)); ctx.fillText(String(pct).padStart(2, '0') + '%', CX, CY + 16);
+  ctx.font = '500 16px monospace'; ctx.fillStyle = `rgba(${C1},0.7)`;
+  ctx.textAlign = 'left';
+  { const step = Math.floor(p * 60); const v = Math.floor(rng(97 + step)() * 0xFFFFFF).toString(16).toUpperCase().padStart(6, '0'); ctx.fillText('SYS 0x' + v, 115, 772); }
+  { const step = Math.floor(p * 45); const v = Math.floor(rng(13 + step * 7)() * 0xFFFFFFFF).toString(16).toUpperCase().padStart(8, '0'); ctx.fillText('NET ' + v, 1525, 345); }
+  // scanlines + vignette
+  ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 0; y < 1080; y += 3) ctx.fillRect(0, y, 1920, 1);
+  vignette(ctx, 0.7);
+};
+window.renderFrame(0);
+</script></body></html>

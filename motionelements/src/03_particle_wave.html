@@ -1,0 +1,61 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Digital Particle Wave</title></head><body>
+<script src="lib.js"></script>
+<script>
+const { c, ctx } = setup();
+const R = rng(3);
+const NX = 200, NZ = 80;
+const pal = [[255, 40, 170], [140, 60, 255], [40, 120, 255], [0, 230, 255], [200, 255, 255]];
+function palAt(u) { u = Math.max(0, Math.min(.999, u)) * (pal.length - 1); const i = Math.floor(u); return mix(pal[i], pal[i + 1], u - i); }
+const SPR = []; for (let i = 0; i < 32; i++) SPR.push(glow(...palAt(i / 31).map(Math.round), 48, .2));
+const bok = []; for (let i = 0; i < 40; i++) bok.push({ x: R() * 1920, y: R() * 1080, r: 20 + R() * 70, ph: R(), c: Math.floor(R() * 32), k: 1 + Math.floor(R() * 2) });
+const stars = []; for (let i = 0; i < 300; i++) stars.push({ x: R() * 1920, y: R() * 520, s: R(), ph: R() });
+function height(x, z, p) {
+  return 0.55 * Math.sin(x * 0.18 + TAU * p) +
+         0.35 * Math.sin(z * 0.23 - TAU * 2 * p + x * 0.05) +
+         0.25 * Math.sin((x + z) * 0.11 + TAU * p) +
+         0.15 * Math.sin(Math.hypot(x - 100, z - 30) * 0.3 - TAU * 3 * p);
+}
+window.renderFrame = function (t) {
+  const p = t / T; ctx.setTransform(S, 0, 0, S, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  const bg = ctx.createLinearGradient(0, 0, 0, 1080); bg.addColorStop(0, '#02010a'); bg.addColorStop(.45, '#0a0626'); bg.addColorStop(.6, '#140a3a'); bg.addColorStop(1, '#03020c');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1920, 1080);
+  ctx.globalCompositeOperation = 'lighter';
+  // horizon glow
+  const hg = ctx.createRadialGradient(960, 470, 0, 960, 470, 900); hg.addColorStop(0, 'rgba(120,60,255,0.35)'); hg.addColorStop(.4, 'rgba(255,40,170,0.08)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = hg; ctx.fillRect(0, 0, 1920, 1080);
+  for (const s of stars) { ctx.globalAlpha = 0.25 + 0.5 * Math.sin(TAU * (2 * p + s.ph)) ** 2; const z = 1 + s.s * 2; ctx.drawImage(SPR[28], s.x - z, s.y - z, z * 2, z * 2); }
+  // camera sway (periodic)
+  const camY = 2.6 + 0.25 * Math.sin(TAU * p), camX = 6 * Math.sin(TAU * p), yaw = 0.06 * Math.sin(TAU * p);
+  const pts = new Array(NX * NZ);
+  for (let iz = 0; iz < NZ; iz++) for (let ix = 0; ix < NX; ix++) {
+    const wx = (ix - NX / 2) * 0.6, wz = iz * 0.6 + 2; const h = height(ix, iz, p);
+    let x = wx - camX, z = wz; const x2 = x * Math.cos(yaw) - z * Math.sin(yaw), z2 = x * Math.sin(yaw) + z * Math.cos(yaw);
+    const y = h * 1.6 - camY; const f = 900 / z2; const X = 960 + x2 * f, Y = 470 - y * f;
+    pts[iz * NX + ix] = z2 < 1.5 ? null : { X, Y, f, h, iz };
+  }
+  // mesh lines along X (far to near)
+  ctx.lineWidth = 0.8;
+  for (let iz = NZ - 1; iz >= 0; iz -= 2) {
+    const fog = 1 - iz / NZ; ctx.globalAlpha = 0.06 + 0.22 * fog * fog;
+    const col = palAt(0.25 + 0.5 * fog); ctx.strokeStyle = `rgb(${col.map(Math.round)})`; ctx.beginPath();
+    let pen = false; for (let ix = 0; ix < NX; ix++) { const q = pts[iz * NX + ix]; if (!q) { pen = false; continue; } pen ? ctx.lineTo(q.X, q.Y) : ctx.moveTo(q.X, q.Y); pen = true; } ctx.stroke();
+  }
+  // particles
+  for (let iz = NZ - 1; iz >= 0; iz--) {
+    const fog = 1 - iz / NZ;
+    for (let ix = 0; ix < NX; ix++) {
+      const q = pts[iz * NX + ix]; if (!q || q.X < -40 || q.X > 1960 || q.Y < -40 || q.Y > 1120) continue;
+      const u = (q.h + 1.3) / 2.6; const spr = SPR[Math.max(0, Math.min(31, Math.round(u * 31)))];
+      const sz = Math.max(1.2, q.f * 0.11 * (0.8 + u * 0.8));
+      ctx.globalAlpha = Math.pow(fog, 1.6) * (0.45 + 0.55 * u); ctx.drawImage(spr, q.X - sz, q.Y - sz, sz * 2, sz * 2);
+    }
+  }
+  // soft light sweep travelling across the wave (2 passes per loop)
+  { const sx = frac(p * 2) * 2600 - 340; const lg = ctx.createRadialGradient(sx, 700, 0, sx, 700, 420);
+    lg.addColorStop(0, 'rgba(120,200,255,0.13)'); lg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = 1; ctx.fillStyle = lg; ctx.fillRect(sx - 420, 280, 840, 840); }
+  // foreground bokeh
+  for (const b of bok) { const y = b.y + 30 * Math.sin(TAU * (b.k * p + b.ph)), x = b.x + 50 * Math.cos(TAU * (p + b.ph)); ctx.globalAlpha = 0.05 + 0.07 * Math.sin(TAU * (b.k * p + b.ph)) ** 2; ctx.drawImage(SPR[b.c], x - b.r, y - b.r, b.r * 2, b.r * 2); }
+  ctx.globalAlpha = 1; vignette(ctx, 0.85);
+};
+window.renderFrame(0);
+</script></body></html>

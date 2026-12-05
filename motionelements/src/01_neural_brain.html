@@ -1,0 +1,90 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>AI Neural Network</title></head><body>
+<script src="lib.js"></script>
+<script>
+const { c, ctx } = setup();
+const R = rng(7);
+// --- nodes inside a brain-like ellipsoid (two hemispheres) ---
+const N = 520, nodes = [];
+while (nodes.length < N) {
+  let x = R() * 2 - 1, y = R() * 2 - 1, z = R() * 2 - 1;
+  const d = x * x + y * y + z * z; if (d > 1) continue;
+  const k = 0.55 + 0.45 * Math.pow(R(), 0.4) / Math.sqrt(d); // bias to surface
+  x *= k; y *= k; z *= k;
+  const gap = 0.07 * Math.sign(x || 1); // hemisphere split
+  nodes.push({ x: x * 1.15 + gap, y: y * 0.82, z: z * 0.95, ph: R(), m: 1 + Math.floor(R() * 3), s: 0.6 + R() * 1.2, hot: R() < 0.12 });
+}
+// --- edges ---
+const edges = [];
+for (let i = 0; i < N; i++) {
+  const a = nodes[i], cand = [];
+  for (let j = i + 1; j < N; j++) { const b = nodes[j]; const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z); if (d < 0.27) cand.push([d, j]); }
+  cand.sort((p, q) => p[0] - q[0]); cand.slice(0, 4).forEach(([d, j]) => edges.push({ a: i, b: j, d }));
+}
+const pulses = []; for (let i = 0; i < 380; i++) pulses.push({ e: Math.floor(R() * edges.length), ph: R(), k: 2 + Math.floor(R() * 4), dir: R() < .5 });
+const dust = []; for (let i = 0; i < 260; i++) dust.push({ x: R() * 1920, y: R() * 1080, a: 10 + R() * 40, ph: R(), s: 0.5 + R() * 2.5, z: R() });
+const ring = []; for (let i = 0; i < 180; i++) ring.push({ a: R() * TAU, r: 1.55 + R() * 0.35, ph: R(), s: R() });
+const cyan = [60, 220, 255], violet = [170, 90, 255], white = [220, 245, 255];
+
+function proj(p, rot, tilt) {
+  let x = p.x * Math.cos(rot) + p.z * Math.sin(rot), z = -p.x * Math.sin(rot) + p.z * Math.cos(rot), y = p.y;
+  const y2 = y * Math.cos(tilt) - z * Math.sin(tilt), z2 = y * Math.sin(tilt) + z * Math.cos(tilt);
+  const f = 3.4 / (3.4 + z2); return { X: 960 + x * 360 * f, Y: 540 + y2 * 360 * f, f, z: z2 };
+}
+window.renderFrame = function (t) {
+  ctx.setTransform(S, 0, 0, S, 0, 0); ctx.globalCompositeOperation = 'source-over';
+  const bg = ctx.createRadialGradient(960, 540, 0, 960, 540, 1100);
+  bg.addColorStop(0, '#0b1a3a'); bg.addColorStop(0.5, '#050b1f'); bg.addColorStop(1, '#010208');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1920, 1080);
+  const p = t / T, rot = TAU * p, tilt = -0.22 + 0.08 * Math.sin(TAU * p);
+  ctx.globalCompositeOperation = 'lighter';
+  // core breathing glow
+  const br = 0.75 + 0.25 * Math.sin(TAU * 2 * p);
+  const cg = ctx.createRadialGradient(960, 540, 0, 960, 540, 560);
+  cg.addColorStop(0, `rgba(60,140,255,${0.28 * br})`); cg.addColorStop(0.5, `rgba(110,60,255,${0.10 * br})`); cg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = cg; ctx.fillRect(0, 0, 1920, 1080);
+  // dust / bokeh
+  for (const d of dust) {
+    const x = d.x + d.a * Math.sin(TAU * (p + d.ph)), y = frac(d.y / 1080 - p * (d.z < .5 ? 1 : 2)) * 1080;
+    const tw = 0.4 + 0.6 * Math.sin(TAU * (3 * p + d.ph)) ** 2, sz = d.s * (d.z > .92 ? 14 : 4);
+    ctx.globalAlpha = (d.z > .92 ? 0.12 : 0.5) * tw; ctx.drawImage(glow(80, 160, 255), x - sz, y - sz, sz * 2, sz * 2);
+  }
+  // projected nodes
+  const P = nodes.map(n => proj(n, rot, tilt));
+  // orbit ring (behind+front, depth faded)
+  for (const r of ring) {
+    const a = r.a + TAU * p * 2; const q = proj({ x: Math.cos(a) * r.r, y: 0.04 * Math.sin(a * 3), z: Math.sin(a) * r.r }, 0, tilt - 0.35);
+    const tw = 0.5 + 0.5 * Math.sin(TAU * (4 * p + r.ph)); const sz = 3 + 5 * r.s;
+    ctx.globalAlpha = (0.25 + 0.5 * tw) * (q.z > 0 ? 0.45 : 1); ctx.drawImage(glow(...cyan), q.X - sz, q.Y - sz, sz * 2, sz * 2);
+  }
+  // edges
+  ctx.lineCap = 'round';
+  for (const e of edges) {
+    const A = P[e.a], B = P[e.b]; const depth = (A.f + B.f) / 2; const dz = Math.min(1, Math.max(0, (depth - 0.75) / 0.5));
+    const col = mix(violet, cyan, dz);
+    ctx.globalAlpha = 0.08 + 0.32 * dz; ctx.strokeStyle = `rgb(${col.map(Math.round)})`; ctx.lineWidth = 0.6 + 0.9 * dz;
+    ctx.beginPath(); ctx.moveTo(A.X, A.Y); ctx.lineTo(B.X, B.Y); ctx.stroke();
+  }
+  // pulses travelling along edges
+  for (const q of pulses) {
+    const e = edges[q.e]; let u = frac(q.k * p + q.ph); if (q.dir) u = 1 - u;
+    const A = P[e.a], B = P[e.b]; const x = lerp(A.X, B.X, u), y = lerp(A.Y, B.Y, u), f = lerp(A.f, B.f, u);
+    const fade = Math.sin(Math.PI * u); const sz = 9 * f;
+    ctx.globalAlpha = 0.9 * fade; ctx.drawImage(glow(...white), x - sz, y - sz, sz * 2, sz * 2);
+    ctx.globalAlpha = 0.35 * fade; ctx.drawImage(glow(...cyan), x - sz * 3, y - sz * 3, sz * 6, sz * 6);
+  }
+  // nodes
+  for (let i = 0; i < N; i++) {
+    const n = nodes[i], q = P[i]; const tw = 0.55 + 0.45 * Math.sin(TAU * (n.m * p + n.ph));
+    const dz = Math.min(1, Math.max(0, (q.f - 0.75) / 0.5)); const col = n.hot ? white : mix(violet, cyan, dz);
+    const sz = (n.hot ? 10 : 6) * n.s * q.f * (0.8 + 0.4 * tw);
+    ctx.globalAlpha = (0.35 + 0.65 * dz) * tw; ctx.drawImage(glow(...col.map(Math.round)), q.X - sz, q.Y - sz, sz * 2, sz * 2);
+    if (n.hot) { ctx.globalAlpha = 0.25 * tw; ctx.drawImage(glow(...cyan), q.X - sz * 4, q.Y - sz * 4, sz * 8, sz * 8); }
+  }
+  // horizontal anamorphic streak
+  ctx.globalAlpha = 0.35 * br; const hs = ctx.createLinearGradient(0, 540, 1920, 540);
+  hs.addColorStop(0, 'rgba(40,120,255,0)'); hs.addColorStop(.5, 'rgba(120,200,255,.5)'); hs.addColorStop(1, 'rgba(40,120,255,0)');
+  ctx.fillStyle = hs; ctx.fillRect(0, 538, 1920, 4);
+  ctx.globalAlpha = 1; vignette(ctx, 0.8);
+};
+window.renderFrame(0);
+</script></body></html>
