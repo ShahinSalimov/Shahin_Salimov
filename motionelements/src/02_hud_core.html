@@ -47,17 +47,16 @@ window.renderFrame = function (t) {
   const sa = TAU * 2 * p;
   for (let i = 0; i < 60; i++) { ctx.strokeStyle = `rgba(${C1},${0.22 * (1 - i / 60) ** 2})`; ctx.lineWidth = 6; const a = sa - i * 0.012; ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(CX + Math.cos(a) * 410, CY + Math.sin(a) * 410); ctx.stroke(); }
   // rings
-  ctx.shadowColor = `rgba(${C1},0.9)`; ctx.shadowBlur = 12;
-  for (const g of rings) {
-    const rot = TAU * g.turns * p; ctx.strokeStyle = `rgba(${g.c},0.9)`; ctx.lineWidth = g.w; ctx.shadowColor = `rgba(${g.c},0.9)`;
+    for (const g of rings) {
+    const rot = TAU * g.turns * p; ctx.strokeStyle = `rgba(${g.c},0.9)`; ctx.lineWidth = g.w;
+    for (const [lw, al] of [[g.w + 10, 0.08], [g.w + 4, 0.18], [g.w, 0.95]]) { ctx.lineWidth = lw; ctx.strokeStyle = `rgba(${g.c},${al})`;
     if (g.k === 'arcs') g.segs.forEach(([a, b]) => arc(g.r, rot + TAU * a, rot + TAU * b));
     else if (g.k === 'dash') { for (let i = 0; i < g.n; i += 1) { if (i % 3 === 2) continue; const a = rot + TAU * i / g.n; arc(g.r, a, a + TAU / g.n * 0.6); } }
     else { ctx.beginPath(); for (let i = 0; i < g.n; i++) { const a = rot + TAU * i / g.n; const L = (g.long && i % 5 === 0) ? g.long : 4; ctx.moveTo(CX + Math.cos(a) * g.r, CY + Math.sin(a) * g.r); ctx.lineTo(CX + Math.cos(a) * (g.r + L), CY + Math.sin(a) * (g.r + L)); } ctx.stroke(); }
-  }
+  } }
   // satellites
   for (const s of sats) { const a = TAU * (s.turns * p + s.ph); const x = CX + Math.cos(a) * s.r, y = CY + Math.sin(a) * s.r; ctx.globalAlpha = 1; ctx.drawImage(glow(255, 190, 80), x - 16, y - 16, 32, 32); ctx.drawImage(glow(255, 160, 60), x - 40, y - 40, 80, 80); }
-  ctx.shadowBlur = 0;
-  // expanding shockwave rings from core
+    // expanding shockwave rings from core
   for (let k = 0; k < 3; k++) { const u = frac(3 * p + k / 3); ctx.strokeStyle = `rgba(${C1},${0.6 * (1 - u)})`; ctx.lineWidth = 3 * (1 - u) + .5; arc(40 + u * 420, 0, TAU); }
   // core
   const cs = 70 + 8 * Math.sin(TAU * 6 * p); ctx.drawImage(glow(0, 220, 255, 128, .25), CX - cs * 2, CY - cs * 2, cs * 4, cs * 4);
