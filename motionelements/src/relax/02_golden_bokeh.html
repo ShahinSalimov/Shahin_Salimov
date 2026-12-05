@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script>window.LOOP_T = 20;</script><script src="../lib.js"></script><script>
+const { c, ctx } = setup(); const R = rng(21);
+function bokehSprite(r, g, b) { const s = document.createElement('canvas'); s.width = s.height = 256; const x = s.getContext('2d'); const gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, `rgba(${r},${g},${b},.35)`); gr.addColorStop(.78, `rgba(${r},${g},${b},.45)`); gr.addColorStop(.9, `rgba(${r},${g},${b},.75)`); gr.addColorStop(.96, `rgba(${r},${g},${b},.3)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  x.fillStyle = gr; x.fillRect(0, 0, 256, 256); return s; }
+const cols = [[255, 196, 90], [255, 160, 60], [255, 220, 160], [255, 140, 90], [255, 236, 200]].map(c => bokehSprite(...c));
+const layers = [{ n: 90, r: [6, 16], a: .5, k: 1 }, { n: 45, r: [22, 50], a: .35, k: 1 }, { n: 14, r: [80, 160], a: .16, k: 2 }];
+const B = []; layers.forEach((L, li) => { for (let i = 0; i < L.n; i++) B.push({ li, x: R() * 1920, y: R(), r: lerp(L.r[0], L.r[1], R()), c: cols[Math.floor(R() * cols.length)], ph: R(), sw: 20 + R() * 60, a: L.a, k: L.k, tw: 1 + Math.floor(R() * 2) }); });
+window.renderFrame = function (t) {
+  const p = t / T; ctx.setTransform(S, 0, 0, S, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  const bg = ctx.createRadialGradient(960, 620, 0, 960, 620, 1200); bg.addColorStop(0, '#3a1d0a'); bg.addColorStop(.5, '#1c0c05'); bg.addColorStop(1, '#070302');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1920, 1080);
+  ctx.globalCompositeOperation = 'lighter';
+  // slow drifting warm light leak
+  const lx = 960 + 520 * Math.sin(TAU * p), ly = 540 + 180 * Math.sin(TAU * 2 * p + 1);
+  const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, 800); lg.addColorStop(0, 'rgba(255,150,60,.16)'); lg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = lg; ctx.fillRect(0, 0, 1920, 1080);
+  for (const b of B) {
+    const span = 1080 + b.r * 2; const y = frac(b.y - b.k * p) * span - b.r; const x = b.x + b.sw * Math.sin(TAU * (p + b.ph));
+    ctx.globalAlpha = b.a * (0.55 + 0.45 * Math.sin(TAU * (b.tw * p + b.ph)) ** 2); ctx.drawImage(b.c, x - b.r, y - b.r, b.r * 2, b.r * 2);
+  }
+  ctx.globalAlpha = 1; vignette(ctx, .7); grain(ctx, t, .05);
+};
+window.renderFrame(0);</script></body></html>

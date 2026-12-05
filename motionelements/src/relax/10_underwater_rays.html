@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script>window.LOOP_T = 20;</script><script src="../lib.js"></script><script>
+const { c, ctx } = setup(); const R = rng(101);
+const caust = tileNoise(256, 5, 3, 11, v => { const a = Math.max(0, 1 - Math.abs(v - .5) * 10); return [200, 250, 255, a * 230]; });
+const rays = []; for (let i = 0; i < 16; i++) rays.push({ x: 250 + R() * 1420, ang: (R() - .5) * .5, w: 30 + R() * 110, ph: R(), k: 1 + Math.floor(R() * 2), a: .05 + R() * .08 });
+const bub = []; for (let i = 0; i < 70; i++) bub.push({ x: R() * 1920, y: R(), r: 2 + Math.pow(R(), 3) * 12, ph: R(), k: 1 + Math.floor(R() * 2), sw: 8 + R() * 22 });
+const cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = 700; const cx2 = cv2.getContext('2d');
+const snow = []; for (let i = 0; i < 220; i++) snow.push({ x: R() * 1920, y: R() * 1080, ph: R(), s: .4 + R() * 1.6, ax: 10 + R() * 40 });
+window.renderFrame = function (t) {
+  const p = t / T; ctx.setTransform(S, 0, 0, S, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  const bg = ctx.createLinearGradient(0, 0, 0, 1080); bg.addColorStop(0, '#2b9ac0'); bg.addColorStop(.3, '#0d5a7e'); bg.addColorStop(.7, '#05304a'); bg.addColorStop(1, '#021624'); ctx.fillStyle = bg; ctx.fillRect(0, 0, 1920, 1080);
+  // surface caustics, masked with a soft vertical fade
+  cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.globalCompositeOperation = 'source-over'; cx2.clearRect(0, 0, W, 700); cx2.setTransform(S, 0, 0, S, 0, 0);
+  drawTile(cx2, caust, 3, 120 * Math.cos(TAU * p), 80 * Math.sin(TAU * p), .5, 'lighter', [0, 0, 1920, 350]); drawTile(cx2, caust, 4, -160 * Math.sin(TAU * p), 120 * Math.cos(TAU * p), .35, 'lighter', [0, 0, 1920, 350]);
+  const fm = cx2.createLinearGradient(0, 0, 0, 350); fm.addColorStop(0, 'rgba(0,0,0,1)'); fm.addColorStop(.35, 'rgba(0,0,0,.6)'); fm.addColorStop(1, 'rgba(0,0,0,0)');
+  cx2.globalCompositeOperation = 'destination-in'; cx2.fillStyle = fm; cx2.fillRect(0, 0, 1920, 350);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(cv2, 0, 0); ctx.restore();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const r of rays) { const ang = r.ang + .06 * Math.sin(TAU * (p + r.ph)); const al = r.a * (.6 + .4 * Math.sin(TAU * (r.k * p + r.ph))); const L = 1300;
+    ctx.save(); ctx.translate(r.x, -40); ctx.rotate(ang); const g = ctx.createLinearGradient(0, 0, 0, L); g.addColorStop(0, `rgba(210,250,255,${al * 2})`); g.addColorStop(.6, `rgba(150,220,255,${al * .6})`); g.addColorStop(1, 'rgba(150,220,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-r.w * .25, 0); ctx.lineTo(r.w * .25, 0); ctx.lineTo(r.w * 1.4, L); ctx.lineTo(-r.w * 1.4, L); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  for (const s of snow) { ctx.globalAlpha = .25 + .3 * Math.sin(TAU * (2 * p + s.ph)) ** 2; const x = s.x + s.ax * Math.sin(TAU * (p + s.ph)), y = frac(s.y / 1080 + p) * 1080; const z = s.s * 2; ctx.drawImage(glow(200, 240, 255), x - z, y - z, z * 2, z * 2); }
+  for (const b of bub) { const y = frac(b.y - b.k * p) * 1180 - 50, x = b.x + b.sw * Math.sin(TAU * (3 * p + b.ph));
+    ctx.globalAlpha = .55; ctx.strokeStyle = 'rgba(210,245,255,.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, b.r, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = .12; ctx.fillStyle = 'rgb(180,235,255)'; ctx.fill(); ctx.globalAlpha = .8; const z = b.r * .5; ctx.drawImage(glow(255, 255, 255), x - b.r * .35 - z, y - b.r * .35 - z, z * 2, z * 2); }
+  ctx.globalAlpha = 1; vignette(ctx, .6); grain(ctx, t, .045);
+};
+window.renderFrame(0);</script></body></html>

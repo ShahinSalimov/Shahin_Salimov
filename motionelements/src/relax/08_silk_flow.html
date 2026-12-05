@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script>window.LOOP_T = 20;</script><script src="../lib.js"></script><script>
+const { c, ctx } = setup();
+const N = 110, cA = [255, 186, 160], cB = [255, 230, 205], cC = [200, 160, 255];
+function silk(p, off, amp, yb, n1, alphaMul) {
+  for (let i = 0; i < N; i++) { const u = i / (N - 1); const col = u < .5 ? mix(cA, cB, u * 2) : mix(cB, cC, (u - .5) * 2);
+    ctx.strokeStyle = `rgba(${col.map(Math.round)},${(0.09 + 0.22 * Math.sin(Math.PI * u)) * alphaMul})`; ctx.lineWidth = 1.1; ctx.beginPath();
+    for (let x = -40; x <= 1960; x += 8) { const env = Math.sin(Math.PI * (x + 40) / 2000);
+      const y = yb + i * 1.6 + amp * env * (Math.sin(x * .0032 + TAU * n1 * p + off + u * 1.9) + .55 * Math.sin(x * .0017 - TAU * p + off * 2 + u * 2.6) + .25 * Math.sin(x * .0061 + TAU * 2 * p + u * 4));
+      x === -40 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); } }
+window.renderFrame = function (t) {
+  const p = t / T; ctx.setTransform(S, 0, 0, S, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  const bg = ctx.createRadialGradient(960, 540, 0, 960, 540, 1150); bg.addColorStop(0, '#2a1626'); bg.addColorStop(.55, '#140b16'); bg.addColorStop(1, '#060307'); ctx.fillStyle = bg; ctx.fillRect(0, 0, 1920, 1080);
+  ctx.globalCompositeOperation = 'lighter';
+  const hg = ctx.createRadialGradient(960, 540, 0, 960, 540, 700); hg.addColorStop(0, 'rgba(255,170,150,.14)'); hg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = hg; ctx.fillRect(0, 0, 1920, 1080);
+  silk(p, 0, 170, 380, 1, 1); silk(p, 2.1, 120, 600, 1, .55);
+  vignette(ctx, .6); grain(ctx, t, .045);
+};
+window.renderFrame(0);</script></body></html>

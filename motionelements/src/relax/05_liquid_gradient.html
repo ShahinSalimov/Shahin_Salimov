@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script>window.LOOP_T = 20;</script><script src="../lib.js"></script><script>
+const { c, ctx } = setup(); const R = rng(51);
+const lo = document.createElement('canvas'); lo.width = 480; lo.height = 270; const lx = lo.getContext('2d');
+const blobs = [[255, 120, 140], [140, 90, 255], [60, 200, 220], [255, 190, 130], [255, 110, 200], [80, 120, 255], [180, 240, 220]].map((col, i) => ({ col, cx: .15 + R() * .7, cy: .15 + R() * .7, ax: .25 + R() * .2, ay: .2 + R() * .2, m1: 1 + (i % 2), m2: 1 + ((i + 1) % 2), ph: R(), ph2: R(), r:   .28 + R() * .2 }));
+window.renderFrame = function (t) {
+  const p = t / T; lx.globalCompositeOperation = 'source-over'; lx.fillStyle = '#1d1040'; lx.fillRect(0, 0, 480, 270);
+  for (const b of blobs) {
+    const x = (b.cx + b.ax * Math.sin(TAU * (b.m1 * p + b.ph))) * 480, y = (b.cy + b.ay * Math.cos(TAU * (b.m2 * p + b.ph2))) * 270, r = b.r * 480 * (1 + .12 * Math.sin(TAU * (p + b.ph2)));
+    const g = lx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${b.col},.95)`); g.addColorStop(.45, `rgba(${b.col},.5)`); g.addColorStop(1, `rgba(${b.col},0)`);
+    lx.fillStyle = g; lx.fillRect(0, 0, 480, 270);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(lo, 0, 0, W, H);
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  // soft glass light sweep
+  ctx.globalCompositeOperation = 'soft-light'; const sx = 960 + 900 * Math.sin(TAU * p); const sg = ctx.createLinearGradient(sx - 500, 0, sx + 500, 1080);
+  sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,.35)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sg; ctx.fillRect(0, 0, 1920, 1080);
+  grain(ctx, t, .07);
+};
+window.renderFrame(0);</script></body></html>

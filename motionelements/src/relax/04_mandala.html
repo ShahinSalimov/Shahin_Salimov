@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script>window.LOOP_T = 20;</script><script src="../lib.js"></script><script>
+const { c, ctx } = setup(); const R = rng(41); const CX = 960, CY = 540;
+const gold = '255,205,140', lav = '190,160,255', rose = '255,150,190';
+const rings = [ { n: 6, r0: 20, r1: 95, w: .55, c: gold, dir: 1 }, { n: 12, r0: 70, r1: 170, w: .35, c: lav, dir: -1 }, { n: 18, r0: 140, r1: 250, w: .3, c: rose, dir: 1 },
+  { n: 24, r0: 220, r1: 330, w: .25, c: gold, dir: -1 }, { n: 36, r0: 300, r1: 400, w: .2, c: lav, dir: 1 }, { n: 48, r0: 380, r1: 470, w: .16, c: rose, dir: -1 } ];
+const dust = []; for (let i = 0; i < 160; i++) dust.push({ a: R() * TAU, r: 80 + R() * 900, ph: R(), s: .5 + R() * 2 });
+function petal(r0, r1, w) { const m = (r0 + r1) / 2, hw = (r1 - r0) * w; ctx.beginPath(); ctx.moveTo(r0, 0); ctx.quadraticCurveTo(m, -hw, r1, 0); ctx.quadraticCurveTo(m, hw, r0, 0); }
+window.renderFrame = function (t) {
+  const p = t / T; ctx.setTransform(S, 0, 0, S, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  const bg = ctx.createRadialGradient(CX, CY, 0, CX, CY, 1100); bg.addColorStop(0, '#24143f'); bg.addColorStop(.5, '#100822'); bg.addColorStop(1, '#04020a');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1920, 1080);
+  const breath = 0.5 - 0.5 * Math.cos(TAU * 2 * p); // 0..1, 10s cycle (inhale/exhale)
+  const sc = 1.08 + 0.09 * breath;
+  ctx.globalCompositeOperation = 'lighter';
+  const hg = ctx.createRadialGradient(CX, CY, 0, CX, CY, 560 * sc); hg.addColorStop(0, `rgba(255,190,140,${.18 + .14 * breath})`); hg.addColorStop(.5, 'rgba(140,90,220,.08)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = hg; ctx.fillRect(0, 0, 1920, 1080);
+  for (const d of dust) { const a = d.a + TAU * p * (d.r < 500 ? 1 : -1) / 6 * 0 + TAU * 0; const rr = d.r * (1 + 0.05 * Math.sin(TAU * (p + d.ph))); const ang = d.a + (TAU / 6) * p * (d.r < 500 ? 1 : -1);
+    ctx.globalAlpha = .25 + .35 * Math.sin(TAU * (2 * p + d.ph)) ** 2; const z = d.s * 2; ctx.drawImage(glow(255, 210, 170), CX + Math.cos(ang) * rr - z, CY + Math.sin(ang) * rr - z, z * 2, z * 2); }
+  ctx.save(); ctx.translate(CX, CY); ctx.scale(sc, sc);
+  rings.forEach((g, gi) => {
+    const rot = g.dir * TAU / g.n * p * 2; // two petal-steps per loop -> perfectly seamless
+    const pulse = 0.55 + 0.45 * Math.sin(TAU * (2 * p) - gi * 0.6);
+    for (let i = 0; i < g.n; i++) { ctx.save(); ctx.rotate(rot + TAU * i / g.n);
+      petal(g.r0, g.r1, g.w); ctx.lineWidth = 1.8; ctx.strokeStyle = `rgba(${g.c},${.45 + .5 * pulse})`; ctx.stroke();
+      ctx.lineWidth = 7; ctx.strokeStyle = `rgba(${g.c},${.07 + .08 * pulse})`; ctx.stroke();
+      petal(g.r0 + (g.r1 - g.r0) * .25, g.r1 - (g.r1 - g.r0) * .2, g.w * .5); ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${g.c},${.3 + .35 * pulse})`; ctx.stroke();
+      ctx.globalAlpha = .4 + .5 * pulse; const z = 5; ctx.drawImage(glow(255, 230, 200), g.r1 - z, -z, z * 2, z * 2); ctx.globalAlpha = 1;
+      ctx.restore(); }
+    ctx.strokeStyle = `rgba(${g.c},.18)`; ctx.lineWidth = 1; ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.arc(0, 0, g.r1 + 8, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  });
+  // flower of life core
+  ctx.rotate(TAU / 6 * p); ctx.strokeStyle = `rgba(${gold},.6)`; ctx.lineWidth = 1.2;
+  for (let i = 0; i < 6; i++) { const a = TAU * i / 6; ctx.beginPath(); ctx.arc(Math.cos(a) * 22, Math.sin(a) * 22, 22, 0, TAU); ctx.stroke(); }
+  ctx.restore();
+  const cz = 40 + 20 * breath; ctx.globalAlpha = .8; ctx.drawImage(glow(255, 220, 180, 128, .3), CX - cz, CY - cz, cz * 2, cz * 2); ctx.globalAlpha = 1;
+  vignette(ctx, .65); grain(ctx, t, .045);
+};
+window.renderFrame(0);</script></body></html>

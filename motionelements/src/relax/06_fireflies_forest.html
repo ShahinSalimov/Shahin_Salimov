@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script>window.LOOP_T = 20;</script><script src="../lib.js"></script><script>
+const { c, ctx } = setup(); const R = rng(61);
+function forestLayer(seed, n, base, hmin, hmax, col) { const r = rng(seed); const o = document.createElement('canvas'); o.width = W; o.height = H; const x = o.getContext('2d'); x.setTransform(S, 0, 0, S, 0, 0); x.fillStyle = col;
+  x.fillRect(0, base, 1920, 1080 - base);
+  for (let i = 0; i < n; i++) { const cx = r() * 2000 - 40, h = lerp(hmin, hmax, r()), w = h * (0.28 + r() * .1), top = base - h; x.beginPath(); x.moveTo(cx, top);
+    const tiers = 7 + Math.floor(r() * 4); for (let k = 1; k <= tiers; k++) { const yy = top + h * k / tiers, ww = w * (0.25 + 0.75 * k / tiers); x.lineTo(cx + ww * (0.9 + r() * .2), yy); x.lineTo(cx + ww * .45, yy - h / tiers * .25); }
+    for (let k = tiers; k >= 1; k--) { const yy = top + h * k / tiers, ww = w * (0.25 + 0.75 * k / tiers); x.lineTo(cx - ww * .45, yy - h / tiers * .25); x.lineTo(cx - ww * (0.9 + r() * .2), yy); }
+    x.closePath(); x.fill(); x.fillRect(cx - 4, base - 10, 8, 30); }
+  return o; }
+const L1 = forestLayer(1, 40, 760, 220, 420, '#0b2a30'), L2 = forestLayer(2, 26, 860, 320, 560, '#061a1e'), L3 = forestLayer(3, 9, 1080, 600, 1000, '#01080a');
+const fog = tileNoise(256, 4, 4, 7, v => [180, 230, 220, Math.max(0, v - .35) * 255 * 1.3]);
+const ff = []; for (let i = 0; i < 220; i++) ff.push({ x: R() * 1920, y: 420 + R() * 640, ax: 30 + R() * 90, ay: 20 + R() * 60, a: 1 + Math.floor(R() * 2), b: 1 + Math.floor(R() * 2), ph: R(), ph2: R(), bl: 2 + Math.floor(R() * 3), bph: R(), s: .7 + R() * .8, front: R() < .25 });
+function drawFF(f, p, big) { const x = f.x + f.ax * Math.sin(TAU * (f.a * p + f.ph)), y = f.y + f.ay * Math.sin(TAU * (f.b * p + f.ph2));
+  const on = Math.pow(Math.max(0, Math.sin(TAU * (f.bl * p + f.bph))), 3); const z = (big ? 26 : 10) * f.s;
+  ctx.globalAlpha = .15 + .85 * on; ctx.drawImage(glow(255, 255, 200), x - z * .4, y - z * .4, z * .8, z * .8); ctx.globalAlpha = (.15 + .85 * on) * (big ? .5 : 1); ctx.drawImage(glow(190, 255, 110), x - z * 3, y - z * 3, z * 6, z * 6); }
+window.renderFrame = function (t) {
+  const p = t / T; ctx.setTransform(S, 0, 0, S, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  const bg = ctx.createLinearGradient(0, 0, 0, 1080); bg.addColorStop(0, '#020812'); bg.addColorStop(.55, '#0a2632'); bg.addColorStop(1, '#0e3a3a'); ctx.fillStyle = bg; ctx.fillRect(0, 0, 1920, 1080);
+  ctx.globalCompositeOperation = 'lighter'; const mg = ctx.createRadialGradient(1450, 220, 0, 1450, 220, 700); mg.addColorStop(0, 'rgba(200,235,255,.35)'); mg.addColorStop(.06, 'rgba(200,235,255,.25)'); mg.addColorStop(.07, 'rgba(150,200,230,.1)'); mg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = mg; ctx.fillRect(0, 0, 1920, 1080);
+  ctx.globalCompositeOperation = 'source-over'; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(L1, 0, 0); ctx.setTransform(S, 0, 0, S, 0, 0);
+  drawTile(ctx, fog, 3, 768 * p, 600, .35, 'lighter', [0, 560, 1920, 400]);
+  ctx.globalCompositeOperation = 'lighter'; ff.filter(f => !f.front).forEach(f => drawFF(f, p, false));
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(L2, 0, 0); ctx.setTransform(S, 0, 0, S, 0, 0);
+  drawTile(ctx, fog, 4, -1024 * p, 800, .25, 'lighter', [0, 760, 1920, 320]);
+  ctx.globalCompositeOperation = 'lighter'; ff.filter(f => f.front).forEach(f => drawFF(f, p, false));
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(L3, 0, 0); ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.globalCompositeOperation = 'lighter'; ff.slice(0, 8).forEach(f => drawFF({ ...f, y: f.y + 150 }, p, true));
+  ctx.globalAlpha = 1; vignette(ctx, .7); grain(ctx, t, .05);
+};
+window.renderFrame(0);</script></body></html>

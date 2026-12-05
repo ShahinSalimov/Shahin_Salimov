@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script>window.LOOP_T = 20;</script><script src="../lib.js"></script><script>
+const { c, ctx } = setup(); const R = rng(11);
+const stars = []; for (let i = 0; i < 500; i++) stars.push({ x: R() * 1920, y: R() * 760, s: Math.pow(R(), 3) * 2.4 + 0.5, ph: R(), k: 1 + Math.floor(R() * 2) });
+function vSprite(cols) { const s = document.createElement('canvas'); s.width = 4; s.height = 256; const x = s.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 256); cols.forEach(([o, c]) => g.addColorStop(o, c)); x.fillStyle = g; x.fillRect(0, 0, 4, 256); return s; }
+const ribbons = [
+  { y: 470, h: 380, f1: .0028, f2: .0061, ph: 0, spr: vSprite([[0, 'rgba(120,60,200,0)'], [.55, 'rgba(90,120,220,.25)'], [.88, 'rgba(60,255,170,.75)'], [.96, 'rgba(200,255,220,.9)'], [1, 'rgba(60,255,170,0)']]) },
+  { y: 540, h: 300, f1: .0035, f2: .0049, ph: .37, spr: vSprite([[0, 'rgba(200,60,180,0)'], [.5, 'rgba(160,70,220,.22)'], [.9, 'rgba(70,230,200,.6)'], [1, 'rgba(70,230,200,0)']]) },
+  { y: 420, h: 280, f1: .0022, f2: .0077, ph: .71, spr: vSprite([[0, 'rgba(255,80,160,0)'], [.6, 'rgba(255,90,170,.16)'], [.92, 'rgba(120,255,160,.45)'], [1, 'rgba(120,255,160,0)']]) },
+];
+// mountain silhouettes (midpoint displacement)
+function ridge(seed, base, amp, rough) { const r = rng(seed); let pts = [[0, base], [1920, base]];
+  for (let it = 0; it < 8; it++) { const np = []; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; np.push(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + (r() - .5) * amp]); } np.push(pts[pts.length - 1]); pts = np; amp *= rough; } return pts; }
+const M1 = ridge(5, 830, 300, .55), M2 = ridge(9, 880, 160, .52);
+window.renderFrame = function (t) {
+  const p = t / T; ctx.setTransform(S, 0, 0, S, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  const bg = ctx.createLinearGradient(0, 0, 0, 900); bg.addColorStop(0, '#01030a'); bg.addColorStop(.6, '#03101f'); bg.addColorStop(1, '#0a2a33');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1920, 1080);
+  ctx.globalCompositeOperation = 'lighter';
+  for (const s of stars) { ctx.globalAlpha = .3 + .6 * Math.sin(TAU * (s.k * p + s.ph)) ** 2; const z = s.s * 1.6; ctx.drawImage(glow(200, 220, 255), s.x - z, s.y - z, z * 2, z * 2); }
+  for (const rb of ribbons) for (let x = -20; x < 1940; x += 2) {
+    const y = rb.y + 70 * Math.sin(x * rb.f1 + TAU * (p + rb.ph)) + 35 * Math.sin(x * rb.f2 - TAU * (p + rb.ph));
+    const h = rb.h * (0.75 + 0.25 * Math.sin(x * .004 + TAU * (2 * p + rb.ph)));
+    const it = (0.55 + 0.45 * Math.sin(x * 0.0045 - TAU * (p + rb.ph))) * (0.82 + 0.18 * Math.sin(x * 0.05 + TAU * 2 * p));
+    ctx.globalAlpha = 0.28 * it; ctx.drawImage(rb.spr, x - 4, y - h, 10, h);
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  [[M1, '#040b14'], [M2, '#02060b']].forEach(([m, col]) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, 900); m.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(1920, 900); ctx.closePath(); ctx.fill(); });
+  // lake reflection with gentle ripple
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (let y = 0; y < 180; y += 3) { const off = 5 * Math.sin(y * 0.25 + TAU * 2 * p) * (y / 180 + .2); ctx.globalAlpha = 0.5; ctx.drawImage(c, 0, (898 - y * 2.4) * S, W, 6 * S, off * S, (900 + y) * S, W, 3 * S); }
+  ctx.restore();
+  const lk = ctx.createLinearGradient(0, 900, 0, 1080); lk.addColorStop(0, 'rgba(1,6,12,0.25)'); lk.addColorStop(1, 'rgba(1,4,8,0.85)'); ctx.globalAlpha = 1; ctx.fillStyle = lk; ctx.fillRect(0, 900, 1920, 180);
+  vignette(ctx, .6); grain(ctx, t, .05);
+};
+window.renderFrame(0);</script></body></html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script>window.LOOP_T = 20;</script><script src="../lib.js"></script><script>
+const { c, ctx } = setup(); const R = rng(71);
+const drops = []; for (let i = 0; i < 46; i++) drops.push({ x: R() * 1920, y: 260 + Math.pow(R(), .8) * 820, ph: R(), k: 1 + Math.floor(R() * 2) });
+const lights = []; for (let i = 0; i < 14; i++) lights.push({ x: R() * 1920, y: 120 + R() * 500, r: 60 + R() * 140, c: R() < .5 ? [255, 190, 120] : [120, 200, 255], ph: R() });
+const shimmer = tileNoise(256, 6, 4, 3, v => { const a = Math.max(0, 1 - Math.abs(v - .5) * 14); return [170, 220, 255, a * 140]; });
+window.renderFrame = function (t) {
+  const p = t / T; ctx.setTransform(S, 0, 0, S, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  const bg = ctx.createLinearGradient(0, 0, 0, 1080); bg.addColorStop(0, '#04131c'); bg.addColorStop(.5, '#06232e'); bg.addColorStop(1, '#021015'); ctx.fillStyle = bg; ctx.fillRect(0, 0, 1920, 1080);
+  ctx.globalCompositeOperation = 'lighter';
+  for (const l of lights) { const wob = 6 * Math.sin(TAU * (2 * p + l.ph)); ctx.globalAlpha = .1 + .04 * Math.sin(TAU * (p + l.ph)); ctx.drawImage(glow(...l.c), l.x - l.r + wob, l.y - l.r * 1.6, l.r * 2, l.r * 3.2); }
+  drawTile(ctx, shimmer, 7, 200 * Math.cos(TAU * p), 200 * Math.sin(TAU * p), .05);
+  for (const d of drops) {
+    const u = frac(d.k * p + d.ph), persp = 0.35 + 0.65 * (d.y / 1080), Rmax = 260 * persp;
+    for (let j = 0; j < 4; j++) { const uu = u - j * 0.045; if (uu <= 0) continue; const r = uu * Rmax; const a = Math.pow(1 - uu, 2.2) * (1 - j * .22);
+      ctx.globalAlpha = .85 * a; ctx.strokeStyle = 'rgb(190,235,255)'; ctx.lineWidth = (2.2 - j * .4) * persp + .5; ctx.beginPath(); ctx.ellipse(d.x, d.y, r, r * 0.38, 0, 0, TAU); ctx.stroke(); }
+    if (u < .06) { ctx.globalAlpha = (1 - u / .06) * .8; const z = 14 * persp; ctx.drawImage(glow(210, 240, 255), d.x - z, d.y - z * .5, z * 2, z); }
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; const fg = ctx.createLinearGradient(0, 0, 0, 400); fg.addColorStop(0, 'rgba(2,8,12,.85)'); fg.addColorStop(1, 'rgba(2,8,12,0)'); ctx.fillStyle = fg; ctx.fillRect(0, 0, 1920, 400);
+  vignette(ctx, .7); grain(ctx, t, .05);
+};
+window.renderFrame(0);</script></body></html>
