@@ -147,8 +147,6 @@ app.get("/api/audio", wrap(async (req, res) => {
   res.send(buf);
 }));
 
-app.get("/vendor/lame.min.js", (_req, res) =>
-  res.sendFile(path.join(__dirname, "node_modules/lamejs/lame.min.js")));
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
 
 if (process.env.NODE_ENV !== "test") {

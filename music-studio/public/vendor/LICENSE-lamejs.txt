@@ -1,0 +1,2 @@
+lame.min.js — lamejs 1.2.1 (https://github.com/zhuker/lamejs)
+Lisenziya: LGPL-3.0. MP3 kodlaşdırma üçün dəyişdirilmədən istifadə olunur.

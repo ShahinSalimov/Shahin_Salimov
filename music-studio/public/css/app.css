@@ -18,7 +18,7 @@ code { background: var(--panel2); padding: .1em .4em; border-radius: 6px; font-s
 .nav { position: sticky; top: 0; height: 100vh; background: var(--panel); border-right: 1px solid var(--line); padding: 1.2rem .8rem; display: flex; flex-direction: column; gap: 1rem; }
 .brand { display: flex; align-items: center; gap: .7rem; padding: 0 .5rem; }
 .brand small { display: block; color: var(--muted); font-size: .75rem; }
-.logo { width: 36px; height: 36px; flex: none; border-radius: 10px; background: url(/icons/icon.svg) center / cover; box-shadow: 0 0 24px #ff5a3c44; }
+.logo { width: 36px; height: 36px; flex: none; border-radius: 10px; background: url(../icons/icon.svg) center / cover; box-shadow: 0 0 24px #ff5a3c44; }
 #nav { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
 #nav button { text-align: left; background: none; border: 0; padding: .6rem .8rem; border-radius: 10px; color: var(--muted); cursor: pointer; white-space: nowrap; }
 #nav button:hover { background: var(--panel2); color: var(--text); }

@@ -6,12 +6,12 @@
   <title>Mizrab — AI Music Studio</title>
   <meta name="description" content="Musiqiçilər üçün AI studiya: səs yazısı, aranjman, söz, mix & master, MP3 və CD." />
   <meta name="theme-color" content="#0d0f14" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="/css/app.css" />
+  <link rel="stylesheet" href="./css/app.css" />
 </head>
 <body>
   <div class="shell">
@@ -76,6 +76,7 @@
           <h3>Və ya hazır fayl yüklə</h3>
           <input type="file" id="fileIn" accept="audio/*" />
           <p class="muted">MP3, WAV, M4A, OGG, WEBM — maksimum 25 MB, aranjman üçün 8 dəqiqəyə qədər.</p>
+          <button class="btn" id="sampleBtn" type="button">Nümunə vokal əlavə et (mikrofonsuz sınaq üçün)</button>
         </div>
         <h3>Dublar</h3>
         <div id="takes" class="list"></div>
@@ -246,6 +247,6 @@
     </main>
   </div>
   <div id="toasts" aria-live="polite"></div>
-  <script src="/js/app.js" type="module"></script>
+  <script src="./js/app.js" type="module"></script>
 </body>
 </html>

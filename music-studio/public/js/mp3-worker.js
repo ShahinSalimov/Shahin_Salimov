@@ -1,5 +1,5 @@
 // MP3 kodlaşdırma ayrıca thread-də işləyir ki, interfeys donmasın.
-importScripts("/vendor/lame.min.js");
+importScripts("../vendor/lame.min.js");
 
 const toI16 = (f) => {
   const o = new Int16Array(f.length);

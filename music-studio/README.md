@@ -6,6 +6,15 @@ Musiqiçilər üçün vahid AI studiya. Musiqiçi aranjman studiyasına getməd�
 
 Bir kod bazası bütün platformalarda işləyir: **Windows, macOS, Linux, Android, iOS**. Tətbiq PWA-dır, yəni brauzerdən "Ana ekrana əlavə et" və ya "Install" ilə adi tətbiq kimi quraşdırılır.
 
+## Demo
+
+- **Canlı demo (GitHub Pages):** https://shahinsalimov.github.io/Shahin_Salimov/
+- **Mənbə kod:** https://github.com/ShahinSalimov/Shahin_Salimov/tree/master/music-studio
+
+Demo serversiz işləyir. AI nəticələri nümunə audiodur; Mix & Master, MP3 və CD paketi isə real işləyir. Mikrofon yoxdursa, "Nümunə vokal" düyməsi ilə sınamaq olar.
+
+GitHub Pages-i bir dəfə aktiv etmək lazımdır: repo → **Settings → Pages → Source: GitHub Actions**. Bundan sonra `master`-ə hər push demonu avtomatik yeniləyir (`.github/workflows/mizrab-pages.yml`).
+
 ## Studiya xidməti → Mizrab-dakı modul
 
 | Studiyada pul ödənilən xidmət | Mizrab-da | Necə işləyir |

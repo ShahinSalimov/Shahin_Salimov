@@ -13,7 +13,18 @@ function toast(msg, type = "") {
   setTimeout(() => el.remove(), type === "err" ? 7000 : 4000);
 }
 
+// Server yoxdursa (GitHub Pages, kataloq) tətbiq serversiz DEMO rejimində işləyir
+let DEMO = null;
+async function detectDemo() {
+  if (/\.github\.io$/.test(location.hostname) || location.protocol === "file:") return import("./demo.js");
+  try {
+    const r = await fetch("api/status", { cache: "no-store" });
+    if (r.ok && (r.headers.get("content-type") || "").includes("json")) return null;
+  } catch { /* server yoxdur */ }
+  return import("./demo.js");
+}
 async function api(path, opts = {}) {
+  if (DEMO) return DEMO.handle(path, opts);
   const r = await fetch(path, opts);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || `Server xətası (${r.status})`);
@@ -35,9 +46,11 @@ document.addEventListener("click", (e) => {
 });
 
 // ---------- Status ----------
-api("/api/status").then((s) => {
+DEMO = await detectDemo();
+api("api/status").then((s) => {
   const el = $("#status");
-  if (s.mock) { el.textContent = "DEMO rejimi: AI cavabları simulyasiyadır (KIE_API_KEY qoşulmayıb)"; el.classList.add("mock"); }
+  if (s.demo) { el.textContent = "DEMO versiya: AI nəticələri nümunə audiodur. Mix & Master, MP3 və CD paketi real işləyir."; el.classList.add("mock"); }
+  else if (s.mock) { el.textContent = "DEMO rejimi: AI cavabları simulyasiyadır (KIE_API_KEY qoşulmayıb)"; el.classList.add("mock"); }
   else el.textContent = `AI qoşulub${s.credits != null ? ` · Kredit: ${s.credits}` : ""}`;
 }).catch(() => ($("#status").textContent = "Server əlçatan deyil — offline rejim"));
 
@@ -103,7 +116,7 @@ const KIND_AZ = { take: "Dub", ai: "AI", stem: "Stem", master: "Master" };
 const urls = new Map();
 function playUrl(a) {
   if (a.blob) { if (!urls.has(a.id)) urls.set(a.id, URL.createObjectURL(a.blob)); return urls.get(a.id); }
-  return a.remoteUrl ? `/api/audio?url=${encodeURIComponent(a.remoteUrl)}` : "";
+  return a.remoteUrl && !(DEMO && a.remoteUrl.startsWith("mock://")) ? `api/audio?url=${encodeURIComponent(a.remoteUrl)}` : "";
 }
 async function refresh() {
   assets = await listAssets();
@@ -124,9 +137,12 @@ async function saveAsset(a) {
 }
 async function ensureBlob(a) {
   if (a.blob) return a.blob;
-  const r = await fetch(`/api/audio?url=${encodeURIComponent(a.remoteUrl)}`);
-  if (!r.ok) throw new Error("Audio endirilə bilmədi (link vaxtı keçmiş ola bilər)");
-  a.blob = await r.blob();
+  if (DEMO && a.remoteUrl?.startsWith("mock://")) a.blob = DEMO.audio(a.remoteUrl);
+  else {
+    const r = await fetch(`api/audio?url=${encodeURIComponent(a.remoteUrl)}`);
+    if (!r.ok) throw new Error("Audio endirilə bilmədi (link vaxtı keçmiş ola bilər)");
+    a.blob = await r.blob();
+  }
   try { a.duration ||= (await decode(a.blob)).duration; } catch { /* */ }
   await putAsset(a);
   return a.blob;
@@ -139,7 +155,7 @@ async function ensureUploaded(a) {
   const ext = { "audio/wav": ".wav", "audio/mpeg": ".mp3", "audio/mp4": ".m4a", "audio/ogg": ".ogg" }[blob.type.split(";")[0]] || ".webm";
   const fd = new FormData(); fd.append("file", blob, "audio" + ext);
   toast("Audio serverə yüklənir…");
-  const r = await api("/api/upload", { method: "POST", body: fd });
+  const r = await api("api/upload", { method: "POST", body: fd });
   a.uploadUrl = r.url; a.uploadedAt = Date.now(); await putAsset(a);
   return r.url;
 }
@@ -181,11 +197,17 @@ document.addEventListener("click", async (e) => {
   const a = assets.find((x) => x.id === id); if (!a) return;
   const act = b.dataset.act;
   if (act === "del") {
-    if (!confirm(`"${a.name}" silinsin?`)) return;
+    // confirm() bəzi mühitlərdə (iframe) bloklanır — iki addımlı təsdiq
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Əminsən?"; setTimeout(() => { delete b.dataset.sure; b.textContent = "Sil"; }, 3000); return; }
     await deleteAsset(id); decoded.delete(id); mix = mix.filter((m) => m.id !== id); cdTracks = cdTracks.filter((x) => x !== id);
     URL.revokeObjectURL(urls.get(id)); urls.delete(id); refresh();
   } else if (act === "rename") {
-    const n = prompt("Yeni ad:", a.name); if (n?.trim()) { a.name = n.trim().slice(0, 80); await putAsset(a); refresh(); }
+    const nameEl = b.closest(".item").querySelector(".name");
+    const inp = h(`<input aria-label="Yeni ad" maxlength="80" value="${esc(a.name)}" />`);
+    nameEl.replaceChildren(inp); inp.focus(); inp.select();
+    const save = async () => { const n = inp.value.trim(); if (n && n !== a.name) { a.name = n.slice(0, 80); await putAsset(a); } refresh(); };
+    inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") inp.blur(); if (ev.key === "Escape") { inp.value = a.name; inp.blur(); } });
+    inp.addEventListener("blur", save, { once: true });
   } else if (act === "arrange") { await refresh(); $("#arrangeForm [name=asset]").value = id; go("arrange"); }
   else if (act === "vocals") { $("#vocalsForm [name=asset]").value = id; go("vocals"); }
   else if (act === "stems") { $("#stemsForm [name=asset]").value = id; go("stems"); }
@@ -208,7 +230,7 @@ async function startRec() {
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, autoGainControl: false, noiseSuppression: $("#noiseSup").checked, channelCount: 1 } });
-  } catch { return toast("Mikrofona icazə verilmədi", "err"); }
+  } catch { return toast("Mikrofon əlçatan deyil. Fayl yüklə və ya “Nümunə vokal” düyməsini sına.", "err"); }
   const ac = new (window.AudioContext || window.webkitAudioContext)();
   const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
   const buf = new Float32Array(an.fftSize);
@@ -246,6 +268,12 @@ async function stopRec() {
   await saveAsset({ kind: "take", name: `Dub ${n}`, blob, mime: blob.type });
   $("#recTime").textContent = "00:00"; toast("Dub saxlanıldı", "ok");
 }
+$("#sampleBtn").addEventListener("click", async () => {
+  const demo = DEMO || (await import("./demo.js"));
+  const blob = demo.audio("voice-" + Date.now(), { voice: true });
+  await saveAsset({ kind: "take", name: `Nümunə vokal ${assets.filter((a) => a.kind === "take").length + 1}`, blob, mime: blob.type });
+  toast("Nümunə vokal əlavə olundu — indi “Aranjman” düyməsinə bas", "ok");
+});
 $("#fileIn").addEventListener("change", async (e) => {
   const f = e.target.files[0]; if (!f) return;
   if (f.size > 25 * 1048576) return toast("Fayl 25 MB-dan böyükdür", "err");
@@ -255,15 +283,19 @@ $("#fileIn").addEventListener("change", async (e) => {
 
 // ---------- AI tapşırıqları ----------
 const JOBS_KEY = "mizrab-jobs";
-const pending = () => JSON.parse(localStorage.getItem(JOBS_KEY) || "[]");
-const setPending = (l) => localStorage.setItem(JOBS_KEY, JSON.stringify(l.slice(-30)));
+const store = { // localStorage bəzi mühitlərdə əlçatan olmaya bilər
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* yaddaşsız davam */ } },
+};
+const pending = () => store.get(JOBS_KEY, []);
+const setPending = (l) => store.set(JOBS_KEY, l.slice(-30));
 const STATE_AZ = { waiting: "Növbədə", queuing: "Növbədə", generating: "AI işləyir…", success: "Hazırdır", fail: "Uğursuz" };
 
 async function createJob(type, params, box, meta = {}) {
   const card = h(`<div class="card job"><div class="state"><span class="spinner"></span> Göndərilir…</div><div class="out"></div></div>`);
   box.prepend(card);
   try {
-    const { taskId } = await api("/api/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type, params }) });
+    const { taskId } = await api("api/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type, params }) });
     const job = { taskId, type, box: box.id, title: meta.title || "", created: Date.now() };
     setPending([...pending(), job]);
     poll(job, card);
@@ -279,7 +311,7 @@ async function poll(job, card) {
   while (true) {
     if (Date.now() - job.created > 20 * 60e3) { drop(); return failCard(card, "Vaxt bitdi (20 dəq)"); }
     let s;
-    try { s = await api(`/api/tasks/${encodeURIComponent(job.taskId)}`); }
+    try { s = await api(`api/tasks/${encodeURIComponent(job.taskId)}`); }
     catch (e) { if (/null|not found/i.test(e.message)) { drop(); return failCard(card, e.message); } await sleep(delay); continue; }
     const secs = Math.round((Date.now() - job.created) / 1000);
     $(".state", card).innerHTML = `<span class="spinner"></span> ${STATE_AZ[s.state] || s.state} · ${secs} san${job.title ? " · " + esc(job.title) : ""}`;
@@ -447,15 +479,28 @@ async function exportFile(id) {
   p.textContent = "";
   return new File([blob], base + ".mp3", { type: "audio/mpeg" });
 }
-function download(file) {
+// Claude artifact daxilində endirmə yalnız platformanın "downloads" icazəsi ilə mümkündür; digər yerlərdə adi endirmə
+const hostDownloads = window.claude?.use ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
+async function download(file) {
+  const dl = await hostDownloads;
+  if (dl) {
+    try { await dl.save({ filename: file.name, data: file }); return true; }
+    catch (err) {
+      if (err?.code === "declined") return false;
+      if (err?.code === "rejected_extension") throw new Error("Bu formatı demo səhifədə endirmək olmur — MP3 və ya CD paketini (ZIP) seç.");
+      throw new Error(err?.message || "Fayl endirilmədi");
+    }
+  }
   const u = URL.createObjectURL(file), aEl = h(`<a href="${u}" download="${esc(file.name)}"></a>`);
   document.body.append(aEl); aEl.click(); aEl.remove(); setTimeout(() => URL.revokeObjectURL(u), 60e3);
+  return true;
 }
 $("#expBtn").addEventListener("click", async (e) => {
   e.target.disabled = true;
-  try { const f = await exportFile($("#expAsset").value); download(f); toast(`${f.name} yükləndi (${(f.size / 1048576).toFixed(1)} MB)`, "ok"); }
+  try { const f = await exportFile($("#expAsset").value); if (await download(f)) toast(`${f.name} hazırdır (${(f.size / 1048576).toFixed(1)} MB)`, "ok"); }
   catch (err) { toast(err.message, "err"); } finally { e.target.disabled = false; }
 });
+if (!navigator.canShare) $("#shareBtn").hidden = true;
 $("#shareBtn").addEventListener("click", async (e) => {
   e.target.disabled = true;
   try {
@@ -466,11 +511,11 @@ $("#shareBtn").addEventListener("click", async (e) => {
 });
 
 // ---------- CD albomu ----------
-let cdTracks = JSON.parse(localStorage.getItem("mizrab-cd") || "[]");
+let cdTracks = store.get("mizrab-cd", []);
 function addCd(id) { if (id && !cdTracks.includes(id)) { cdTracks.push(id); renderCd(); } }
 function renderCd() {
   cdTracks = cdTracks.filter((id) => assets.some((a) => a.id === id));
-  localStorage.setItem("mizrab-cd", JSON.stringify(cdTracks));
+  store.set("mizrab-cd", cdTracks);
   const gap = +$("#cdGap").value || 0;
   let total = 0;
   $("#cdList").innerHTML = cdTracks.map((id, i) => {
@@ -508,7 +553,7 @@ $("#cdBtn").addEventListener("click", async (e) => {
 
 // ---------- Başlanğıc ----------
 await refresh();
-for (const j of pending()) poll(j);
+if (DEMO) setPending([]); else for (const j of pending()) poll(j); // demo tapşırıqları yaddaşda yaşayır
 go(location.hash.slice(1) || "home");
 window.addEventListener("hashchange", () => go(location.hash.slice(1)));
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});

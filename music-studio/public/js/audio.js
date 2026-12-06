@@ -190,7 +190,7 @@ function id3({ title, artist, album, track }) {
 
 export function encodeMp3(buffer, kbps = 320, tags = {}, onProgress) {
   return new Promise((resolve, reject) => {
-    const wk = new Worker("/js/mp3-worker.js");
+    const wk = new Worker(new URL("./mp3-worker.js", import.meta.url));
     const L = buffer.getChannelData(0).slice(), R = (buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : buffer.getChannelData(0)).slice();
     wk.onmessage = (e) => {
       if (e.data.progress !== undefined) return onProgress?.(e.data.progress);
