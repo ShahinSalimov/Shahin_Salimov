@@ -1,9 +1,41 @@
 ---
 name: animasofff
-description: Use when the user says "animasofff" or asks for a gritty hand-drawn 2D satirical animation (charcoal/pencil texture, desaturated grey-sepia world, one single color accent, melancholic social-commentary mood). Produces original story concepts, a locked style block, character sheets, copy-ready English image and video prompts, and second-by-second scenarios with a separate prompt per shot.
+description: Use when the user says "animasofff hazırla" (or just "animasofff"), or asks for a gritty hand-drawn 2D satirical animation (charcoal/pencil texture, desaturated grey-sepia world, one single color accent, melancholic social-commentary mood). Produces original story concepts, a locked style block, character sheets, copy-ready English image and video prompts, and second-by-second scenarios with a separate prompt per shot.
 ---
 
 # animasofff: Gritty Hand-Drawn Satirical Animation Style
+
+## 0. STANDING RULE: "animasofff hazırla"
+
+When the user writes **"animasofff hazırla"** (no other details needed), always deliver exactly this package, without asking questions:
+
+| # | Format | Length | Aspect | Shots |
+|---|---|---|---|---|
+| 1 | **LONG** (YouTube) | 90-120 s | 16:9 | 12-15 shots, about 8 s each |
+| 2 | **SHORT A** (Reels/TikTok/Shorts) | 30 s | 9:16 | 5 shots (structure in section 6) |
+| 3 | **SHORT B** (Reels/TikTok/Shorts) | 30 s | 9:16 | 5 shots (structure in section 6) |
+
+The three animations are **three different stories** (not cut-downs of each other), each with its own theme, its own character and its own accent color.
+
+### Never repeat: the history check (mandatory)
+
+1. **Before writing**, read `.claude/skills/animasofff/history.md`.
+2. Each new animation must differ from **every** entry in the history and from the other two in the same package in all of these: **theme**, **central metaphor**, **accent object + color**, **main character**, **ending type**. Titles must be new as well.
+3. Rotate settings (city, village, office, sea, school, hospital, market, space, etc.) and character types (age, gender, profession) so that consecutive packages also feel different, not just technically distinct.
+4. **After delivering**, append the three new entries to `history.md` (in the table format given there, with today's date), then commit and push the file to the current working branch, so the history survives across sessions. If the push fails, tell the user.
+
+If the user adds details (a brand, a topic, a length), keep the package of 1 long + 2 short and apply the details, still under the no-repeat check.
+
+### Package output format
+
+For each of the 3 animations, in this order:
+1. **Title + one-line logline** (logline in Azerbaijani)
+2. **Concept**: theme, metaphor, accent object + color, ending (short table)
+3. **CHARACTER line** (English, from the template in section 4)
+4. **Character sheet prompt** (English)
+5. **Second-by-second scenario table** (Azerbaijani descriptions)
+6. **Per shot**: one image prompt + one video prompt, each in its own code block, each containing the full STYLE BLOCK and CHARACTER line
+7. **Sound/music note** (one or two lines)
 
 ## Source and honesty note
 
