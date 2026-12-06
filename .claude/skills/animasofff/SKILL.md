@@ -26,7 +26,21 @@ The three animations are **three different stories** (not cut-downs of each othe
 
 If the user adds details (a brand, a topic, a length), keep the package of 1 long + 2 short and apply the details, still under the no-repeat check.
 
-### Package output format
+### YOU MAKE THE ANIMATIONS (user's rule)
+
+"animasofff hazırla" means **Claude produces the finished animation videos itself**. The user does NOT want prompts. Do not hand over prompt lists; use prompts only internally.
+
+Pipeline (kie.ai is connected via proxy, no key needed; send `Authorization: Bearer dummy`):
+1. Check balance first: `GET https://api.kie.ai/api/v1/chat/credit`. If generation returns `code 402`, stop and tell the user (in Azerbaijani) that credits must be topped up at kie.ai; do not substitute prompt lists.
+2. Keyframes: `POST https://api.kie.ai/api/v1/jobs/createTask` with `{"model":"google/imagen4","input":{"prompt":"...","aspect_ratio":"16:9" or "9:16","negative_prompt":"..."}}`.
+3. Clips: image-to-video on the same endpoint, e.g. `wan/2-6-image-to-video` (`image_urls` array, `duration` "5"/"10"/"15", keeps the image's aspect ratio, includes audio) or `kling/v2-1-pro` (`image_url`, `duration` "5"/"10").
+4. Poll `GET https://api.kie.ai/api/v1/jobs/recordInfo?taskId=...` until `data.state` is `success`; parse `data.resultJson` (a JSON string) for `resultUrls`. Check `code` in every response body (errors come with HTTP 200).
+5. Download clips, join them in order with ffmpeg (add music/ambience if the clips have none), and deliver the final MP4 files to the user (SendUserFile), saved under `animasofff_output/` in the project.
+6. Then log the package in `history.md` as before.
+
+Write a short summary for the user in Azerbaijani: title, logline, length, and the files. No prompts.
+
+### Package output format (internal planning only)
 
 For each of the 3 animations, in this order:
 1. **Title + one-line logline** (logline in Azerbaijani)
