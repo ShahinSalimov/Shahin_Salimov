@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset="1" stop-color="#ffb347"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0d0f14"/>
+  <!-- mizrab (tar plektri) -->
+  <path d="M256 92 C330 92 372 150 352 214 C334 272 292 332 256 420 C220 332 178 272 160 214 C140 150 182 92 256 92 Z" fill="url(#g)"/>
+  <!-- səs dalğaları -->
+  <g fill="none" stroke="#0d0f14" stroke-width="16" stroke-linecap="round">
+    <path d="M214 196 v40"/><path d="M242 172 v88"/><path d="M270 160 v112"/><path d="M298 184 v64"/>
+  </g>
+</svg>

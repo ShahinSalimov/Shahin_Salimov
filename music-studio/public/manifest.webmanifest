@@ -1,0 +1,24 @@
+{
+  "name": "Mizrab — AI Music Studio",
+  "short_name": "Mizrab",
+  "description": "Musiqiçilər üçün AI studiya: səs yazısı, aranjman, mix & master, MP3 və CD.",
+  "lang": "az",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "categories": ["music", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Səs yaz", "url": "/#record" },
+    { "name": "Aranjman", "url": "/#arrange" },
+    { "name": "MP3 & CD", "url": "/#export" }
+  ]
+}

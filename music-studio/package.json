@@ -1,0 +1,23 @@
+{
+  "name": "mizrab",
+  "version": "1.0.0",
+  "description": "Musiqiçilər üçün AI studiya: səs yazısı, aranjman, mix & master, MP3 və CD",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "demo": "KIE_MOCK=1 node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "express": "^4.22.3",
+    "lamejs": "^1.2.1",
+    "multer": "^2.5.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "private": true
+}

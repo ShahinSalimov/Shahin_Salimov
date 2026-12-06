@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Mizrab — AI Music Studio</title>
+  <meta name="description" content="Musiqiçilər üçün AI studiya: səs yazısı, aranjman, söz, mix & master, MP3 və CD." />
+  <meta name="theme-color" content="#0d0f14" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="nav" aria-label="Bölmələr">
+      <div class="brand"><span class="logo" aria-hidden="true"></span><div><strong>Mizrab</strong><small>AI Music Studio</small></div></div>
+      <nav id="nav">
+        <button data-view="home" class="active">Studiya</button>
+        <button data-view="record">1. Səs yazısı</button>
+        <button data-view="arrange">2. Aranjman</button>
+        <button data-view="lyrics">Söz yazarı</button>
+        <button data-view="song">Mahnı yarat</button>
+        <button data-view="vocals">AI vokal</button>
+        <button data-view="stems">Stem ayır</button>
+        <button data-view="master">3. Mix &amp; Master</button>
+        <button data-view="export">4. MP3 &amp; CD</button>
+        <button data-view="library">Kitabxana</button>
+      </nav>
+      <div class="status" id="status">Yoxlanılır…</div>
+    </aside>
+
+    <main id="main">
+      <!-- STUDIYA -->
+      <section class="view active" id="view-home">
+        <header class="hero">
+          <h1>Studiyaya getmədən — tam mahnı.</h1>
+          <p>Səsini yaz, AI aranjman qursun, mix &amp; master et, MP3 yüklə və ya CD-yə yaz. Hamısı bir yerdə.</p>
+          <div class="cta"><button class="btn primary" data-go="record">Səs yazmağa başla</button><button class="btn" data-go="song">Sözdən mahnı yarat</button></div>
+        </header>
+        <h2 class="sec">Studiyada pul ödədiyin hər xidmət — burada</h2>
+        <div class="grid services">
+          <article class="card svc" data-go="record"><h3>Səs yazısı</h3><p>Vokal kabinəsi əvəzi: metronom, səviyyə göstəricisi, dublar.</p><span class="tag">Studiya saatı</span></article>
+          <article class="card svc" data-go="arrange"><h3>Aranjman</h3><p>Səsinin üzərinə janr, alət və əhval-ruhiyyəyə görə tam orkestr/band.</p><span class="tag">Aranjmançı</span></article>
+          <article class="card svc" data-go="lyrics"><h3>Söz yazarı</h3><p>Mövzunu yaz — AI misra və nəqarət hazırlasın.</p><span class="tag">Söz müəllifi</span></article>
+          <article class="card svc" data-go="song"><h3>Bəstə</h3><p>Söz + stil → vokallı və ya instrumental tam mahnı.</p><span class="tag">Bəstəkar</span></article>
+          <article class="card svc" data-go="vocals"><h3>AI vokal</h3><p>Hazır minusun/beat-in üzərinə vokal əlavə et.</p><span class="tag">Müğənni / bek-vokal</span></article>
+          <article class="card svc" data-go="stems"><h3>Minus / Stem</h3><p>İstənilən mahnıdan vokal və minusu ayır.</p><span class="tag">Minus hazırlanması</span></article>
+          <article class="card svc" data-go="master"><h3>Mix &amp; Master</h3><p>EQ, kompressor, reverb, stereo genişlik, LUFS normallaşdırma, limiter.</p><span class="tag">Səs rejissoru</span></article>
+          <article class="card svc" data-go="export"><h3>MP3 &amp; CD</h3><p>MP3 320 kbps, WAV, CD üçün hazır albom paketi (WAV + CUE).</p><span class="tag">Disk yazılması</span></article>
+        </div>
+        <h2 class="sec">İş axını</h2>
+        <ol class="flow"><li>Səs yaz və ya fayl yüklə</li><li>Janr və alətləri seç → AI aranjman</li><li>Ən yaxşı variantı seç, mix &amp; master et</li><li>MP3 yüklə, paylaş və ya CD-yə yaz</li></ol>
+      </section>
+
+      <!-- SƏS YAZISI -->
+      <section class="view" id="view-record">
+        <h1>Səs yazısı</h1>
+        <p class="lead">Qulaqlıq taxmaq tövsiyə olunur ki, metronom səsi yazıya düşməsin.</p>
+        <div class="card rec">
+          <div class="meter"><div id="meterFill"></div></div>
+          <div class="rec-row">
+            <button class="rec-btn" id="recBtn" aria-label="Yazmağa başla"><span></span></button>
+            <div><div class="timer" id="recTime">00:00</div><small id="recHint">Mikrofon düyməsinə bas</small></div>
+          </div>
+          <div class="row">
+            <label class="chk"><input type="checkbox" id="metroOn" /> Metronom</label>
+            <label>BPM <input type="number" id="metroBpm" value="90" min="40" max="220" /></label>
+            <label class="chk"><input type="checkbox" id="countIn" checked /> 1 takt hazırlıq</label>
+            <label class="chk"><input type="checkbox" id="noiseSup" checked /> Səs-küy azaltma</label>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Və ya hazır fayl yüklə</h3>
+          <input type="file" id="fileIn" accept="audio/*" />
+          <p class="muted">MP3, WAV, M4A, OGG, WEBM — maksimum 25 MB, aranjman üçün 8 dəqiqəyə qədər.</p>
+        </div>
+        <h3>Dublar</h3>
+        <div id="takes" class="list"></div>
+      </section>
+
+      <!-- ARANJMAN -->
+      <section class="view" id="view-arrange">
+        <h1>AI Aranjman</h1>
+        <p class="lead">Səsini seç — AI onun ritminə və tonuna uyğun tam aranjman qurur.</p>
+        <form class="card form" id="arrangeForm">
+          <label>Vokal (dub) <select name="asset" data-assets="take,stem,ai,master" required></select></label>
+          <label>Mahnının adı <input name="title" maxlength="80" required placeholder="Məs: Sənin üçün" /></label>
+          <fieldset><legend>Rejim</legend>
+            <label class="radio"><input type="radio" name="mode" value="arrange" checked /> Səsimi saxla, üzərinə aranjman qur</label>
+            <label class="radio"><input type="radio" name="mode" value="cover" /> Melodiyamı yeni stildə tam yenidən ifa et (cover)</label>
+          </fieldset>
+          <div class="chips-block"><span class="lbl">Janr</span><div class="chips single" data-chips="genre"></div></div>
+          <div class="chips-block"><span class="lbl">Alətlər</span><div class="chips" data-chips="instruments"></div></div>
+          <div class="chips-block"><span class="lbl">Əhval-ruhiyyə</span><div class="chips" data-chips="mood"></div></div>
+          <div class="row">
+            <label>Temp (BPM) <input type="number" name="bpm" min="50" max="200" placeholder="avto" /></label>
+            <label>Tonallıq <select name="key"><option value="">avto</option></select></label>
+            <label>Vokal <select name="vocalGender"><option value="">avto</option><option value="m">Kişi</option><option value="f">Qadın</option></select></label>
+            <label>Model <select name="model"><option>V6</option><option>V6_MINI</option><option>V6_WILD</option><option>V5_5</option></select></label>
+          </div>
+          <label>Əlavə stil (ingiliscə, istəyə görə) <input name="extra" maxlength="300" placeholder="e.g. live drums, vintage tape warmth" /></label>
+          <label class="cover-only hidden">Söz (cover rejimi üçün, istəyə görə) <textarea name="lyrics" rows="4"></textarea></label>
+          <details><summary>Ətraflı</summary>
+            <div class="row">
+              <label>Stilə sadiqlik <input type="range" name="styleWeight" min="0" max="1" step="0.05" value="0.65" /></label>
+              <label>Orijinal səsə sadiqlik <input type="range" name="audioWeight" min="0" max="1" step="0.05" value="0.75" /></label>
+              <label>Yaradıcılıq <input type="range" name="weirdness" min="0" max="1" step="0.05" value="0.35" /></label>
+            </div>
+            <label>İstənməyən elementlər <input name="negativeTags" maxlength="200" placeholder="e.g. autotune, distorted guitar" /></label>
+          </details>
+          <div class="prompt-preview"><span class="lbl">Style prompt</span><code class="sp"></code></div>
+          <button class="btn primary" type="submit">Aranjman yarat</button>
+        </form>
+        <div id="arrangeJobs" class="jobs"></div>
+      </section>
+
+      <!-- SÖZ -->
+      <section class="view" id="view-lyrics">
+        <h1>AI Söz yazarı</h1>
+        <form class="card form" id="lyricsForm">
+          <label>Mövzu və təsvir (200 simvola qədər) <textarea name="prompt" maxlength="200" rows="3" required placeholder="Məs: Bakıda payız gecəsi, ayrılıq, amma ümid var. Azərbaycan dilində, nəqarətli."></textarea></label>
+          <button class="btn primary" type="submit">Söz yaz</button>
+        </form>
+        <div id="lyricsJobs" class="jobs"></div>
+      </section>
+
+      <!-- MAHNI YARAT -->
+      <section class="view" id="view-song">
+        <h1>Sözdən mahnı yarat</h1>
+        <form class="card form" id="songForm">
+          <label>Mahnının adı <input name="title" maxlength="80" required /></label>
+          <label>Söz <textarea name="lyrics" rows="8" maxlength="5000" placeholder="[Verse]&#10;...&#10;[Chorus]&#10;..."></textarea></label>
+          <div class="chips-block"><span class="lbl">Janr</span><div class="chips single" data-chips="genre"></div></div>
+          <div class="chips-block"><span class="lbl">Alətlər</span><div class="chips" data-chips="instruments"></div></div>
+          <div class="chips-block"><span class="lbl">Əhval-ruhiyyə</span><div class="chips" data-chips="mood"></div></div>
+          <div class="row">
+            <label>Temp (BPM) <input type="number" name="bpm" min="50" max="200" placeholder="avto" /></label>
+            <label>Vokal <select name="vocalGender"><option value="">avto</option><option value="m">Kişi</option><option value="f">Qadın</option></select></label>
+            <label>Müddət (san) <input type="number" name="duration" min="10" max="360" placeholder="avto" /></label>
+            <label class="chk"><input type="checkbox" name="instrumental" /> Yalnız instrumental</label>
+          </div>
+          <label>Əlavə stil (ingiliscə) <input name="extra" maxlength="300" /></label>
+          <div class="prompt-preview"><span class="lbl">Style prompt</span><code class="sp"></code></div>
+          <button class="btn primary" type="submit">Mahnı yarat</button>
+        </form>
+        <div id="songJobs" class="jobs"></div>
+      </section>
+
+      <!-- AI VOKAL -->
+      <section class="view" id="view-vocals">
+        <h1>Minusa AI vokal əlavə et</h1>
+        <form class="card form" id="vocalsForm">
+          <label>Minus / beat <select name="asset" data-assets="take,stem,ai,master" required></select></label>
+          <label>Mahnının adı <input name="title" maxlength="80" required /></label>
+          <label>Söz <textarea name="lyrics" rows="6" maxlength="5000"></textarea></label>
+          <label>Vokal stili (ingiliscə) <input name="style" required maxlength="300" value="warm emotional male vocal, Azerbaijani pop, clear diction" /></label>
+          <label>Vokal <select name="vocalGender"><option value="">avto</option><option value="m">Kişi</option><option value="f">Qadın</option></select></label>
+          <button class="btn primary" type="submit">Vokal əlavə et</button>
+        </form>
+        <div id="vocalsJobs" class="jobs"></div>
+      </section>
+
+      <!-- STEM -->
+      <section class="view" id="view-stems">
+        <h1>Vokal / minus ayırma</h1>
+        <form class="card form" id="stemsForm">
+          <label>Mahnı <select name="asset" data-assets="take,ai,master,stem" required></select></label>
+          <label>Növ <select name="type"><option value="separate_vocal">Vokal + Minus (2 stem)</option><option value="split_stem">Alətlər üzrə (12 stemə qədər)</option></select></label>
+          <button class="btn primary" type="submit">Ayır</button>
+        </form>
+        <div id="stemsJobs" class="jobs"></div>
+      </section>
+
+      <!-- MIX & MASTER -->
+      <section class="view" id="view-master">
+        <h1>Mix &amp; Master</h1>
+        <p class="lead">Bütün emal cihazında edilir — AI krediti xərclənmir. Nəticə həmişə 44.1 kHz stereo (CD standartı).</p>
+        <div class="card">
+          <h3>Treklər</h3>
+          <div id="mixTracks" class="list"></div>
+          <div class="row"><select id="mixAdd" data-assets="take,ai,stem,master"></select><button class="btn" id="mixAddBtn" type="button">Mixə əlavə et</button></div>
+        </div>
+        <form class="card form" id="masterForm" onsubmit="return false">
+          <h3>Mastering</h3>
+          <div class="chips single" id="masterPresets"></div>
+          <div class="row sliders">
+            <label>Bas <output></output><input type="range" name="low" min="-12" max="12" step="0.5" value="0" /></label>
+            <label>Orta <output></output><input type="range" name="mid" min="-12" max="12" step="0.5" value="0" /></label>
+            <label>Yüksək <output></output><input type="range" name="high" min="-12" max="12" step="0.5" value="0" /></label>
+            <label>Kompressor <output></output><input type="range" name="comp" min="0" max="1" step="0.05" value="0.4" /></label>
+            <label>Reverb <output></output><input type="range" name="reverb" min="0" max="0.6" step="0.02" value="0.1" /></label>
+            <label>Stereo genişlik <output></output><input type="range" name="width" min="0" max="1.6" step="0.05" value="1" /></label>
+            <label>Səs gücü (LUFS) <output></output><input type="range" name="lufs" min="-20" max="-7" step="0.5" value="-14" /></label>
+            <label>Tavan (dBFS) <output></output><input type="range" name="ceiling" min="-3" max="-0.1" step="0.1" value="-1" /></label>
+          </div>
+          <div class="row"><label>Fade in (san) <input type="number" name="fadeIn" min="0" max="10" step="0.1" value="0" /></label><label>Fade out (san) <input type="number" name="fadeOut" min="0" max="15" step="0.1" value="2" /></label></div>
+          <div class="row"><button class="btn primary" id="renderBtn" type="button">Master et və dinlə</button></div>
+          <div id="masterOut"></div>
+        </form>
+      </section>
+
+      <!-- EXPORT & CD -->
+      <section class="view" id="view-export">
+        <h1>MP3 yüklə və CD-yə yaz</h1>
+        <div class="card form">
+          <h3>Tək trek</h3>
+          <div class="row">
+            <select id="expAsset" data-assets="master,ai,take,stem"></select>
+            <select id="expFmt"><option value="mp3-320">MP3 320 kbps</option><option value="mp3-192">MP3 192 kbps</option><option value="mp3-128">MP3 128 kbps</option><option value="wav">WAV 16-bit 44.1 kHz (CD keyfiyyəti)</option></select>
+          </div>
+          <div class="row"><button class="btn primary" id="expBtn" type="button">Yüklə</button><button class="btn" id="shareBtn" type="button">Paylaş / Fayllara saxla</button></div>
+          <div id="expProgress" class="muted"></div>
+        </div>
+        <div class="card form">
+          <h3>CD albomu (Audio CD)</h3>
+          <p class="muted">Trekləri seç və sırala. Audio CD maksimum 80 dəqiqədir. Nəticə ZIP faylıdır: hər trek üçün CD standartında WAV, <code>album.cue</code>, yazma skriptləri və təlimat.</p>
+          <div class="row"><label>Albomun adı <input id="cdTitle" maxlength="80" value="Mənim albomum" /></label><label>İfaçı <input id="cdArtist" maxlength="80" /></label></div>
+          <div class="row"><select id="cdAdd" data-assets="master,ai,take,stem"></select><button class="btn" id="cdAddBtn" type="button">Alboma əlavə et</button></div>
+          <ol id="cdList" class="list cd"></ol>
+          <div class="cdbar"><div id="cdBarFill"></div></div><div id="cdTime" class="muted">0:00 / 80:00</div>
+          <div class="row"><label>Treklər arası pauza (san) <input type="number" id="cdGap" min="0" max="5" value="2" /></label><label class="chk"><input type="checkbox" id="cdMp3" checked /> MP3 versiyalarını da əlavə et (MP3-CD / maşın üçün)</label></div>
+          <button class="btn primary" id="cdBtn" type="button">CD paketini hazırla</button>
+          <div id="cdProgress" class="muted"></div>
+          <details class="burn"><summary>CD-yə necə yazılır?</summary>
+            <ul>
+              <li><b>Windows:</b> ZIP-i aç → Windows Media Player → “Burn” → “Audio CD” → <code>wav</code> qovluğundakı faylları sırayla at → “Start burn”. Pauzaları dəqiq saxlamaq üçün ImgBurn → “Write image file to disc” → <code>album.cue</code>.</li>
+              <li><b>macOS:</b> ZIP-i aç, <code>burn-macos.command</code> faylını işə sal (və ya Music → Playlist → “Burn Playlist to Disc” → Audio CD).</li>
+              <li><b>Linux:</b> <code>bash burn-linux.sh</code> (cdrdao və ya wodim istifadə edir).</li>
+              <li><b>Telefon (Android / iOS):</b> telefonda CD sürücüsü olmur — paketi “Paylaş” ilə kompüterə və ya bulud yaddaşına göndər, sonra kompüterdən yaz.</li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <!-- KİTABXANA -->
+      <section class="view" id="view-library">
+        <h1>Kitabxana</h1>
+        <p class="lead">Bütün dublar, AI nəticələri, stemlər və masterlər cihazında (offline) saxlanılır.</p>
+        <div class="row"><input id="libSearch" placeholder="Axtar…" /><select id="libKind"><option value="">Hamısı</option><option value="take">Dublar</option><option value="ai">AI</option><option value="stem">Stem</option><option value="master">Master</option></select></div>
+        <div id="libList" class="list"></div>
+        <p class="muted" id="libUsage"></p>
+      </section>
+    </main>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+  <script src="/js/app.js" type="module"></script>
+</body>
+</html>
