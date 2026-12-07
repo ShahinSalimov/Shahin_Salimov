@@ -25,7 +25,7 @@ Read before every "animasofff hazırla". After each package: append rows to the 
 | 9 | The Bus Stop | autumn | scarf | she decides to go to them herself; waits in the rain, the bus passes | she packs a box with three scarves | open |
 | 10 | The City | late autumn / first snow | scarf | finale: she reaches the city; the city is colorful but cold and she is the only grey | season finale, ending to be decided when made | open |
 
-Shorts between episodes are free moments in the same continuity (the dog, the stove, the snow, the neighbor) and must not jump ahead of the arc.
+Shorts are summaries (trailers) of their own episode: same scenes, never the ending, ending with "Full episode on the channel".
 
 ## Episode log
 

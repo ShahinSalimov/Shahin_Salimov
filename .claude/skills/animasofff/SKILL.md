@@ -24,15 +24,19 @@ NANA's stories are a **serial**: episodes go in order, each one continues from t
 | # | Format | Length | Aspect | Shots | What it is |
 |---|---|---|---|---|---|
 | 1 | **LONG: Episode N** (YouTube) | 90-120 s | 16:9 | 12-15 shots, about 8 s each | the next episode of the serial |
-| 2 | **SHORT A** (Shorts/Reels/TikTok) | 30 s | 9:16 | 5 shots (section 6) | a small standalone moment from the same days as Episode N, not a cut-down; drives viewers to the episode |
-| 3 | **SHORT B** (Shorts/Reels/TikTok) | 30 s | 9:16 | 5 shots (section 6) | a second, different moment, set between Episode N and N+1, ending on a teaser of what comes next |
+| 2 | **SHORT A** (Shorts/Reels/TikTok) | 30 s | 9:16 | 5 shots (section 6) | a summary of Episode N: the hook and the setup, cut off right before the turning point |
+| 3 | **SHORT B** (Shorts/Reels/TikTok) | 30 s | 9:16 | 5 shots (section 6) | a second summary of Episode N from another angle: the emotional peak, cut off before the ending |
 
-Shorts follow the same continuity (same season, same state of the world) and never contradict the episodes.
+**The shorts are summaries (trailers) of that same long episode** (user's rule): they retell Episode N's key moments so that anyone who wants the rest watches the long episode. They do not tell new stories and **never show the ending**.
+
+- Use the episode's own scenes and red object. Re-draw the key shots as 9:16 keyframes (same scene, same prompt wording, vertical composition) instead of cropping the 16:9 clips; crop a 16:9 clip only when the subject already fits a vertical frame.
+- Short A and Short B must not be the same cut: A follows the start of the story (hook, routine, the problem), B jumps to the strongest emotional moment.
+- Both end on an open question, then a 2-3 s end card added in editing (ffmpeg drawtext on grey paper): `Full episode on the channel` (English, the channel's language). Tell the user to set the long episode as the Short's **Related video** when uploading.
 
 If the user adds details (an episode topic, a length, "only the episode"), apply them, still under the continuity and no-repeat rules.
 
 ### No-repeat check (mandatory)
-Each new episode and short must differ from every logged one in: **central metaphor**, **red object**, **key event**, **ending type**. Titles are new. Rotate endings: bitter punchline, quiet sadness, small hope, warm turn where the red spreads into the grey world; never more than two bitter endings in a row.
+Each new episode must differ from every logged episode in: **central metaphor**, **red object**, **key event**, **ending type**. Titles are new. Rotate endings: bitter punchline, quiet sadness, small hope, warm turn where the red spreads into the grey world; never more than two bitter endings in a row.
 
 ### After delivering
 Append the three rows to the Episode log, update the **Series state** (season now, who is in NANA's life, what changed, the open hook), mark the used arc step as done, then commit and push `history.md` to the current working branch. If the push fails, tell the user.
@@ -122,15 +126,15 @@ NANA: a thin cartoon old woman with an elongated pale oval head, tiny black dot 
 - Music: sparse solo piano, cello or music box; one recurring NANA theme (a simple piano motif) in every episode
 - A sharp sound accent on the red object (the yarn ball dropping, the box landing on the shelf)
 
-## 6. Short structure (30 s, 9:16)
+## 6. Short structure (30 s, 9:16): summary of the episode
 
-| Time | Beat | Purpose |
-|---|---|---|
-| 0-3 s | Hook: the red object in a striking image | Stop the scroll |
-| 3-10 s | NANA's routine around it | Set up |
-| 10-18 s | The world's indifference (the irony) | Emotional punch |
-| 18-25 s | Escalation or repetition | Tension |
-| 25-30 s | Ending or teaser of the next episode | Payoff / drive to the channel |
+| Time | Short A (the start) | Short B (the peak) | Purpose |
+|---|---|---|---|
+| 0-3 s | the episode's red object in a striking image | the episode's most emotional image | Stop the scroll |
+| 3-12 s | NANA's routine in this episode | quick recap: what she wanted | Set up |
+| 12-22 s | the problem appears | the peak moment, cut off | Tension |
+| 22-27 s | freeze on her reaction, unresolved | freeze on her face, unresolved | Open question |
+| 27-30 s | end card: `Full episode on the channel` | end card: `Full episode on the channel` | Drive to the long episode |
 
 ## 7. Output for this user
 
