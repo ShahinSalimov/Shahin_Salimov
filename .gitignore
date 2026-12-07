@@ -53,3 +53,6 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# rendered NANA videos (too large for git; delivered to the user and to vidIQ)
+animasofff_output/**/*.mp4
