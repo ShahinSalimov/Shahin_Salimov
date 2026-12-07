@@ -85,16 +85,16 @@ Kombi quraşdırılması, radiator və boru xətləri. İstilik sistemini eviniz
 
 ---
 
-## 07 — Havalandırma (`07_havalandirma.jpg`)
+## 07 — Havalandırma, müəssisələr üçün (`07_havalandirma.jpg`)
 
-Evinizdə hər an təmiz hava.
+Müəssisənizdə hər an təmiz hava.
 
-Rütubət, kif, ağır hava. Düzgün havalandırma sistemi bu problemlərin qarşısını alır. Kanalları gizli quraşdırırıq, tavanda yalnız səliqəli barmaqlıqlar görünür.
+İstehsal sexi, anbar, ofis, restoran, ticarət mərkəzi. Böyük məkanda düzgün hava dövranı həm işçilərin sağlamlığı, həm də avadanlığın ömrü üçün vacibdir. Havalandırma sistemini layihələndirir, kanalları və aqreqatları quraşdırır, sistemi test edib təhvil veririk.
 
-Havalandırma üçün əlaqə:
+Müəssisələr üçün havalandırma — əlaqə:
 📞 +994 70 711 22 54
 
-#MEHinşaat #havalandırma #ventilyasiya #təmizhava #təmir #tikinti #inşaat #Azərbaycan
+#MEHinşaat #havalandırma #sənayehavalandırması #ventilyasiya #müəssisə #istehsal #anbar #tikinti #Azərbaycan
 
 ---
 
