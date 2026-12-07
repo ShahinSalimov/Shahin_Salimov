@@ -25,7 +25,7 @@
     { key: 'taxta', name: 'TAXTA İŞLƏRİ', items: ['Qapılar', 'Mebel', 'Dekor'] },
     { key: 'isiq', name: 'İŞIQ DİRƏKLƏRİ', items: ['Küçə işıqlandırması', 'Dirək quraşdırılması', 'Həyət və park'] },
   ].map((s, i) => {
-    const bar = 2 + i * 2;
+    const bar = 3 + i * 2;
     return { ...s, i, bar, t: T(bar), end: T(bar + 2), itemT: [T(bar + 1, 1), T(bar + 1, 2), T(bar + 1, 3)] };
   });
 
@@ -33,23 +33,23 @@
     lineStart: T(0, 0), // gold blueprint line starts drawing the building
     logo: T(1), // logo stamps
     claim: T(1, 2), // "1 şirkət — 7 xidmət"
-    outro: T(16), // final logo
-    phone: T(17), // phone number
-    end: T(18, 2),
+    outro: T(17), // final logo
+    phone: T(19), // phone number
+    end: T(21, 2),
   };
-  const DURATION = T(19); // 38.5s
+  const DURATION = T(22) + 0.5; // 45s
 
   const S = {
-    intro: [0, T(2)],
-    services: [T(2), T(16)],
-    outro: [T(16), DURATION],
+    intro: [0, T(3)],
+    services: [T(3), T(17)],
+    outro: [T(17), DURATION],
   };
 
   // ---------- harmony: one chord per bar, F C Dm Bb ----------
   const prog = ['F', 'C', 'Dm', 'Bb'];
   const rows = [];
-  for (let b = 0; b < 16; b++) rows.push([b, 0, 4, prog[b % 4]]);
-  rows.push([16, 0, 4, 'Fmaj9'], [17, 0, 4, 'Bb'], [18, 0, 4, 'Fmaj9']);
+  for (let b = 0; b < 17; b++) rows.push([b, 0, 4, prog[(b + 3) % 4]]);
+  rows.push([17, 0, 4, 'Fmaj9'], [18, 0, 4, 'Bb'], [19, 0, 4, 'Fmaj9'], [20, 0, 4, 'Bb'], [21, 0, 4, 'Fmaj9']);
   const { chords, chordAt } = makeChords(clock, {
     F: { notes: ['A3', 'C4', 'F4'], bass: 'F2' },
     C: { notes: ['G3', 'C4', 'E4'], bass: 'C2' },
@@ -60,7 +60,7 @@
 
   // every bullet line is a marimba note, climbing the chord of its bar
   const ARP = { C: ['G5', 'C6', 'E6'], Bb: ['F5', 'Bb5', 'D6'] };
-  const itemNotes = SERVICES.flatMap((s) => s.itemT.map((t, k) => ({ t, midi: m(ARP[prog[(s.bar + 1) % 4]][k]), svc: s.i, k })));
+  const itemNotes = SERVICES.flatMap((s) => s.itemT.map((t, k) => ({ t, midi: m((ARP[prog[(s.bar + 4) % 4]] || ARP.C)[k]), svc: s.i, k })));
 
   const markers = { logo: { t: ev.logo, sync: 'av' }, outro: { t: ev.outro, sync: 'av' }, phone: ev.phone };
   SERVICES.forEach((s) => { markers[s.key] = { t: s.t, sync: 'av' }; });
@@ -69,23 +69,27 @@
 
   // ---------- voiceover script = on-screen subtitles (the user records it in ElevenLabs) ----------
   // text: what is shown; say: how the narrator reads it (numbers spelled out)
-  const VO = [
-    { t: T(0, 0.2), end: T(0, 3.8), text: 'Hər böyük iş bir xətlə başlayır.' },
-    { t: T(1, 0.3), end: T(1, 3.9), text: 'MEH-İnşaat: bir şirkət, yeddi xidmət.' },
-    ...SERVICES.map((s, k) => ({ t: s.t + 0.25, end: s.end - 0.2, text: [
-      'Tikinti: layihədən açar təhvilə qədər.',
-      'Təmir: suvaqdan döşəməyə, hər detal.',
-      'Havalandırma: sex, anbar və ofislər üçün.',
-      'Kondisioner: quraşdırma və texniki baxış.',
-      'Elektrik işləri: xətlərdən işıqlandırmaya.',
-      'Taxta işləri: qapı, mebel və dekor.',
-      'İşıq dirəkləri: küçə, həyət və parklar.',
-    ][k] })),
-    { t: T(16, 0.3), end: T(16, 3.9), text: 'MEH-İnşaat MMC. Bütün işlər bir ünvanda.' },
-    { t: T(17, 0.3), end: T(18, 3), text: 'Əlaqə: +994 70 711 22 54', hide: true, say: 'Əlaqə nömrəmiz: sıfır yetmiş, yeddi yüz on bir, iyirmi iki, əlli dörd.' },
+  // the recorded voiceover (assets/vo/animasiya.mp3): each line cut at its pauses [src0, src1] and placed at `t`
+  const VO_FILE = 'assets/vo/animasiya.mp3';
+  const LINES = [
+    ['Hər böyük iş bir xətlə başlayır.', 0.0, 2.2, 0.25],
+    ['MEH-İnşaat: bir şirkət, yeddi xidmət.', 2.52, 5.58, ev.logo + 0.05],
+    ['Tikinti: layihədən açar təhvilə qədər.', 5.845, 8.67],
+    ['Təmir: suvaqdan döşəməyə, hər detal.', 8.99, 11.77],
+    ['Havalandırma: sex, anbar və ofislər üçün.', 12.1, 15.24],
+    ['Kondisioner: quraşdırma və texniki baxış.', 15.54, 18.34],
+    ['Elektrik işləri: xətlərdən işıqlandırmaya.', 18.62, 21.33],
+    ['Taxta işləri: qapı, mebel və dekor.', 21.62, 24.37],
+    ['İşıq dirəkləri: küçə, həyət və parklar.', 24.625, 27.5],
+    ['MEH-İnşaat MMC. Bütün işlər bir ünvanda.', 27.82, 31.51, ev.outro + 0.1],
+    ['Əlaqə: +994 70 711 22 54', 31.77, 36.68, ev.phone + 0.05, true],
   ];
+  const VO = LINES.map(([text, src0, src1, at, hide], k) => {
+    const t = at !== undefined ? at : SERVICES[k - 2].t + 0.15;
+    return { text, src0, src1, t, end: t + (src1 - src0) + 0.25, hide: !!hide };
+  });
   const poster = { title: 'MEH-İnşaat', sub: '7 xidmət sahəsi' };
 
-  const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, STYLE, DURATION, clock, T, BEAT, S, m, chords, chordAt, prog, ev, markers, SERVICES, itemNotes, PHONE, VO, subtitles: VO, poster };
+  const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, STYLE, DURATION, clock, T, BEAT, S, m, chords, chordAt, prog, ev, markers, SERVICES, itemNotes, PHONE, VO, VO_FILE, subtitles: VO.filter((v) => !v.hide), poster };
   if (node) module.exports = SCORE; else globalThis.SCORE = SCORE;
 })();

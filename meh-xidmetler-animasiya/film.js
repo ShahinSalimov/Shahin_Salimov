@@ -79,8 +79,6 @@
     const drawP = lin(t, ev.lineStart, ev.logo - 0.1);
     drawIcon(ctx, 'skyline', CX, 760, 330, drawP, { lw: 6, alpha: pre ? 1 : 0.15, color: GOLD });
     if (pre) {
-      const a = ease.outCubic(lin(t, 0.6, 1.2));
-      txt(ctx, 'Hər böyük iş bir xətlə başlayır', CX, 1250, { size: fit(ctx, 'Hər böyük iş bir xətlə başlayır', SAFE.w - 60, 44, 500), weight: 500, color: MUTED, alpha: a });
       return;
     }
     const lp = ease.outBack(lin(t, ev.logo, ev.logo + 0.35), 2);

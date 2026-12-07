@@ -14,7 +14,7 @@ const verb = bus(), dly = bus(), asmr = bus(), room = bus();
 // ---------- drums: groove under the 7 services (bars 2-15) ----------
 const K = I.kick(), CL = I.clap(), HC = [I.hat(false, 11), I.hat(false, 12)], HO = I.hat(true, 14), SH = [I.shaker(1, 15), I.shaker(0, 16)];
 const kicks = [];
-clock.eachStep(2, 16, 16, (t, b, s) => {
+clock.eachStep(3, 17, 16, (t, b, s) => {
   if (s % 8 === 0) { drums.addMono(K, t, 0.9); kicks.push(t); }
   if (s % 8 === 4) { drums.addMono(CL, t, 0.5); verb.addMono(CL, t, 0.25); }
   if (s % 2 === 0) drums.addMono(s % 4 === 2 ? HC[0] : SH[(s / 2) % 2], t, s % 4 === 2 ? 0.2 : 0.12, s % 4 === 2 ? -0.3 : 0.3);
@@ -27,7 +27,7 @@ drums.addMono(CR, ev.outro, 0.4, 0.2);
 drums.addMono(K, ev.outro, 1);
 
 // ---------- bass ----------
-clock.eachStep(2, 16, 8, (t, b, s) => {
+clock.eachStep(3, 17, 8, (t, b, s) => {
   const c = sc.chordAt(t); if (!c) return;
   const R = c.bass + 12;
   if (s === 0 || s === 3 || s === 4 || s === 6) bass.addMono(I.bass(s === 6 ? R + 12 : R, BEAT / 2 * (s === 0 ? 1.4 : 0.8), { sub: 0.8 }), t, 0.55);
@@ -36,19 +36,19 @@ bass.addMono(I.bass(m('F2'), 4, { bright: 0.3, sub: 1 }), ev.outro, 0.55);
 
 // ---------- pads ----------
 for (const c of sc.chords) {
-  const opts = c.t0 >= T(2) && c.t0 < ev.outro ? { cutoff: 2200, attack: 0.08, release: 0.6 } : { cutoff: 1100, attack: 0.6, release: 1.5 };
+  const opts = c.t0 >= T(3) && c.t0 < ev.outro ? { cutoff: 2200, attack: 0.08, release: 0.6 } : { cutoff: 1100, attack: 0.6, release: 1.5 };
   for (const n of c.notes) { const { L, R } = I.padNote(n, c.t1 - c.t0, opts); pad.addStereo(L, R, c.t0, 0.09); }
 }
 
 // ---------- warm electric-piano chords on beats 1 and 3 (no plinky plucks) ----------
-clock.eachStep(2, 16, 8, (t, b, s) => {
+clock.eachStep(3, 17, 8, (t, b, s) => {
   if (s % 4 !== 0) return;
   const c = sc.chordAt(t); if (!c) return;
   for (const n of c.notes) { const e = I.epiano(n, BEAT * 1.8, { index: 0.6, decay: 1.2 }); keys.addMono(e, t, 0.1); verb.addMono(e, t, 0.05); }
 });
 // soft strings under the whole service section
 for (const c of sc.chords) {
-  if (c.t0 < T(2) || c.t0 >= ev.outro) continue;
+  if (c.t0 < T(3) || c.t0 >= ev.outro) continue;
   for (const n of c.notes) { const st = I.strings(n, c.t1 - c.t0, { attack: 0.5, release: 0.8, bright: 0.3, seed: c.bar }); brass.addStereo(st.L, st.R, c.t0, 0.16); }
 }
 
@@ -108,14 +108,25 @@ for (const n of sc.itemNotes) add(click(90 + n.k), n.t, 0.25, -0.2 + n.k * 0.2);
 add(noiseBand(1.8, 3200, 1.4, (t) => (0.5 + 0.5 * Math.abs(Math.sin(t * 17))) * Math.min(1, t * 6, (1.8 - t) * 6), 7), ev.lineStart + 0.1, 0.9);
 room.addMono(new Float32Array(1), 0, 0);
 
+// ---------- the recorded voiceover, line by line ----------
+const Voice = require('./engine/audio/voice');
+const voice = bus();
+const raw = Voice.decode(path.join(__dirname, sc.VO_FILE));
+for (const l of sc.VO) {
+  const a = Math.round(l.src0 * SR), b = Math.min(raw.length, Math.round(l.src1 * SR));
+  const seg = raw.slice(a, b), f = Math.round(0.01 * SR);
+  for (let i = 0; i < f; i++) { seg[i] *= i / f; seg[seg.length - 1 - i] *= i / f; }
+  voice.addMono(seg, l.t, 1);
+}
 // ---------- mix ----------
 MIX.sidechain([pad, bass], kicks, { depth: 0.5 });
-const stems = { drums, bass, pad, keys, brass, fx, asmr, verb: reverb(verb, { room: 0.82, damp: 0.35 }), dly: pingpong(dly, BEAT * 0.75, 0.35, 3500) };
-const GAIN = { drums: 0.22, bass: 0.5, pad: 1.6, keys: 0.75, brass: 1.2, fx: 0.6, asmr: 2.0, verb: 1, dly: 1 };
+MIX.duck([drums, bass, pad, keys, brass, fx, asmr, verb, dly], voice, { depth: 0.55, attack: 0.05, release: 0.35 });
+const stems = { voice, drums, bass, pad, keys, brass, fx, asmr, verb: reverb(verb, { room: 0.82, damp: 0.35 }), dly: pingpong(dly, BEAT * 0.75, 0.35, 3500) };
+const GAIN = { voice: 3.2, drums: 0.22, bass: 0.5, pad: 1.6, keys: 0.75, brass: 1.2, fx: 0.6, asmr: 1.4, verb: 1, dly: 1 };
 const out = path.join(__dirname, 'out');
 const mix = MIX.mixdown(stems, GAIN, { stemDir: process.env.STEMS ? out : null });
 MIX.highpass(mix, 22);
-MIX.fadeOut(mix, DURATION - 2.2, DURATION);
+MIX.fadeOut(mix, DURATION - 1.3, DURATION);
 const M = MIX.master(mix, parseFloat(process.env.DRIVE || '0.8'), undefined, { lufs: process.env.LUFS ? parseFloat(process.env.LUFS) : -14 });
 MIX.writeWav(path.join(out, 'music.wav'), mix);
 console.log(`wrote out/music.wav (${DURATION.toFixed(2)}s${M.lufs !== undefined ? `, ${M.lufs.toFixed(1)} LUFS` : ''})`);
