@@ -43,20 +43,24 @@ Append the three rows to the Episode log, update the **Series state** (season no
 
 ### YOU MAKE THE ANIMATIONS (user's rule)
 
-"animasofff hazırla" means **Claude produces the finished animation videos itself**. The user does NOT want prompts. Use prompts only internally.
+"animasofff hazırla" means **Claude produces the finished animation videos itself AND uploads them** (user's rule, 2026-12-07: "Animasofff hazırla deyəndə sənə, sənə yüklə əmrini də vermiş oluram... Sən son ana kimi davam et bitir"). The command is the full approval for the whole chain: make the episode, cut the shorts, deliver the files, upload all three to YouTube as PRIVATE and update the history. Do not stop to ask for confirmation at any step (drafts, upload, publish); go to the end and report. The user does NOT want prompts. Use prompts only internally.
 
-Pipeline (kie.ai is connected via proxy, no key needed; send `Authorization: Bearer dummy`):
-1. Check balance first: `GET https://api.kie.ai/api/v1/chat/credit`. If generation returns `code 402`, stop and tell the user (in Azerbaijani) that credits must be topped up at kie.ai; do not substitute prompt lists.
-2. Keyframes: `POST https://api.kie.ai/api/v1/jobs/createTask` with `{"model":"google/imagen4","input":{"prompt":"...","aspect_ratio":"16:9" or "9:16","negative_prompt":"..."}}`. Where an image model accepts reference images and a public URL of the reference is available, pass NANA's reference (section 4) to keep her face and outfit identical.
-3. Clips: image-to-video on the same endpoint, e.g. `wan/2-6-image-to-video` (`image_urls` array, `duration` "5"/"10"/"15", keeps the image's aspect ratio, includes audio) or `kling/v2-1-pro` (`image_url`, `duration` "5"/"10").
-4. Poll `GET https://api.kie.ai/api/v1/jobs/recordInfo?taskId=...` until `data.state` is `success`; parse `data.resultJson` (a JSON string) for `resultUrls`. Check `code` in every response body (errors come with HTTP 200).
-5. Before turning keyframes into clips, look at every keyframe: NANA must match the reference (oval head, dot eyes, bun, cracked round glasses, patched grey shawl) and only one red object may be in color. Regenerate the ones that do not match.
-6. Download clips, join them in order with ffmpeg (add music/ambience if the clips have none), and deliver the final MP4 files to the user (SendUserFile), saved under `animasofff_output/episode-NN/` in the project.
-7. Then update `history.md` as above.
-8. **Upload to YouTube as PRIVATE (user's rule).** The user makes videos public himself. Upload all three (long + 2 shorts) to the NANA channel through vidIQ, always with `privacyStatus: "private"`, never public or scheduled:
-   - Channel: **Nana's Red Thread** (`@nanasredthread`), platformAccountId `UCTYVXuHdRgudbI3vmtl1b3A`; confirm it with `vidiq_social_account_list` (platform YOUTUBE). If none is connected, call `vidiq_connect_youtube_channel`, show the link and wait.
-   - Get each MP4 into the vidIQ library with `vidiq_video_upload`: a public URL (e.g. kie.ai result URLs) or `localFile`. If the local file cannot be sent (proxy blocks the storage host), join the clips with `vidiq_compose` from their public URLs instead of ffmpeg, or tell the user.
-   - `vidiq_social_post_draft_create` with title (`Nana | Episode N: <Title>`; shorts: `<hook line> #shorts`), description from the channel template, tags, `categoryId` 1 (Film & Animation), privacyStatus private. Show the draft to the user; publish with `vidiq_social_post_publish` once he has approved uploading (a standing "upload private" approval covers this).
+Pipeline (free, code-drawn; the default since 2026-12-07 because kie.ai credits are not affordable). Use the animation-studio skill:
+1. Copy the previous episode's project (`nana-epNN/`) to `nana-epNN+1/`, keep `engine/`, `index.html` and NANA's `nana()`/`head()` drawing from `film.js` (she is drawn after `nana-reference/master-reference.jpg`). Rewrite `score.js` (shots, events, the NANA piano theme Am-F-Dm-E kept), `song.js` and the scenes in `film.js` for the new episode. Keep `U.pickFormat('16:9')` so the same film renders 9:16.
+2. `node song.js`; check `node engine/render.js stills ...` and `sheet` in 16:9 and with `--format 9:16`; fix what is off (NANA must match the master reference, one red accent only).
+3. `node engine/render.js formats 16:9,9:16 4` in the background (~10 min per format), then `verify --format 16:9`.
+4. Shorts: cut segments from `out/<name>-9x16.mp4` with ffmpeg (input-side `-ss`/`-t`, short audio fades), freeze the last frame 2 s with `tpad=stop_mode=clone` while the sound continues, add a 3 s end card (warm paper `0xD9D4CA` 1080x1920, Caveat-Bold "Full episode" / "on the channel" with a trailing no-break space so the italic glyph is not clipped, red line, red "Nana"). Avoid cutting into dip-to-black transitions. Re-encode the long episode with `-crf 20 -preset slow -movflags +faststart`.
+5. Save to `animasofff_output/episode-NN/` (`nana-epNN-long-16x9.mp4`, `-short-A.mp4`, `-short-B.mp4`; mp4s are git-ignored) and send them with SendUserFile.
+6. Update `history.md` as above, commit and push the project and history.
+7. Upload (step 8 below), then report.
+
+Optional paid route (only if the user tops up kie.ai and asks for it): kie.ai via proxy (`Authorization: Bearer dummy`), check `GET https://api.kie.ai/api/v1/chat/credit`, keyframes `google/imagen4` via `POST /api/v1/jobs/createTask`, clips `wan/2-6-image-to-video` or `kling/v2-1-pro`, poll `/api/v1/jobs/recordInfo`; on `code 402` tell the user and fall back to the free route.
+
+8. **Upload to YouTube as PRIVATE (user's rule).** The user makes videos public himself. Always `privacyStatus: "private"`, never public or scheduled:
+   - Channel: **Nana's Red Thread** (`@nanasredthread`), platformAccountId `UCTYVXuHdRgudbI3vmtl1b3A`; confirm with `vidiq_social_account_list` (platform YOUTUBE). If not connected, call `vidiq_connect_youtube_channel`, show the link and wait.
+   - `vidiq_video_upload` with `localFile` returns a shell command: run it (it uploads to storage.googleapis.com), then call again with the uploadId until `ready`.
+   - `vidiq_social_post_draft_create` per video: title (`Nana | Episode N: <Title>`; shorts: `<hook line> #shorts`), a 1-2 sentence description + hashtags (shorts point to the long episode), tags, `categoryId` 1, privacyStatus private. Then publish right away with `vidiq_social_post_publish` (the command itself is the approval), and check `vidiq_social_post_status` until each has a postUrl.
+   - **vidIQ free plan: 3 YouTube uploads a day** (resets at midnight Pacific). One package = exactly 3 uploads, so one package per day. If the limit is hit, leave the remaining drafts unpublished, tell the user, and publish them on the next run.
    - Report the YouTube links and remind him to set the long episode as each Short's Related video.
 
 Write a short summary for the user in Azerbaijani: episode number, title, logline, what changed in the series, the hook for the next episode, length, and the files. No prompts.

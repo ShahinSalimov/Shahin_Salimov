@@ -30,11 +30,11 @@ Shorts are summaries (trailers) of their own episode: same scenes, never the end
 
 ## Episode log
 
-| Date | Ep | Format | Title | Key event | Metaphor | Red object | Season | Ending | Hook to next |
-|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-07 | 1 | LONG 92s 16:9 | The Red Scarf | knits a scarf, sends it by bus, the box comes back; reveal of shelves full of returned boxes; night, the yarn ball drops and rolls out the door as a red thread over the snow | the red thread between her and the world | scarf / yarn ball | winter | quiet sadness turning to small hope | red circle on the calendar |
-| 2026-12-07 | 1 | SHORT A 25s 9:16 | (summary: the start) | knitting, tying the box, the walk, the bus, the box comes back; cut before the shelves | | scarf | winter | open question | Full episode on the channel |
-| 2026-12-07 | 1 | SHORT B 26s 9:16 | (summary: the peak) | shelves of boxes, the faceless photos, table for four, the returned box, night knitting; cut before the yarn drops | | scarf | winter | open question | Full episode on the channel |
+| Date | Ep | Format | Title | Key event | Metaphor | Red object | Season | Ending | Hook to next | YouTube |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-07 | 1 | LONG 92s 16:9 | The Red Scarf | knits a scarf, sends it by bus, the box comes back; reveal of shelves full of returned boxes; night, the yarn ball drops and rolls out the door as a red thread over the snow | the red thread between her and the world | scarf / yarn ball | winter | quiet sadness turning to small hope | red circle on the calendar | YouTube (private): https://www.youtube.com/watch?v=ol5vQUJA-gE |
+| 2026-12-07 | 1 | SHORT A 25s 9:16 | (summary: the start) | knitting, tying the box, the walk, the bus, the box comes back; cut before the shelves | | scarf | winter | open question | Full episode on the channel | https://www.youtube.com/watch?v=s0xi2FxRFb8 |
+| 2026-12-07 | 1 | SHORT B 26s 9:16 | (summary: the peak) | shelves of boxes, the faceless photos, table for four, the returned box, night knitting; cut before the yarn drops | | scarf | winter | open question | Full episode on the channel | https://www.youtube.com/watch?v=l7CXQs8XuY8 |
 
 ## Pre-series prototype (not canon)
 
