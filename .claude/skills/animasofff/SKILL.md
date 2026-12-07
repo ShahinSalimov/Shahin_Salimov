@@ -102,10 +102,19 @@ gritty hand-drawn 2D animation style, shaky ink outlines, charcoal and graphite 
 ## 4. NANA character lock (never change)
 
 ```
-NANA: a thin cartoon old woman with an elongated pale oval head, tiny black dot eyes, thin grey hair in a loose messy bun with stray strands, cracked round wire glasses, patched grey wool shawl over a long worn dark-grey dress with a ragged hem, dark flat shoes, slightly hunched tired posture
+NANA: a thin cartoon old woman with a long narrow pale wrinkled face, long thin pointed nose, big round ears, tiny black dot eyes set above large round thin-wire glasses that sit low on her nose (right lens cracked), sad raised eyebrows, gentle closed-mouth smile, grey hair parted in the middle in a messy top bun with many wild curly stray strands, thick fuzzy charcoal shawl with lighter cross-stitched patches over a long worn dark-grey dress with a ragged hem, thin bony hands with long fingers, dark flat shoes, slightly hunched tired posture, warm sepia aged-paper background
 ```
 
-- Reference images: `.claude/skills/animasofff/nana-reference/character-sheet.jpg` (front, side, 3/4) and `nana-reference/portrait.jpg` (channel logo portrait).
+- **MASTER REFERENCE (user's rule: always use it): `.claude/skills/animasofff/nana-reference/master-reference.jpg`.** Every NANA drawing, keyframe and animated frame must match it. Look at it before each episode. Its key traits:
+  - long narrow pale face, tapering to a small chin; long thin pointed nose; big round ears
+  - tiny black dot eyes set ABOVE the glasses; sad raised eyebrows; forehead wrinkles; a gentle closed-mouth smile
+  - large round thin-wire glasses sitting low on the nose, the right lens cracked
+  - grey hair parted in the middle, swept down past the ears, a messy top bun with many wild curly stray strands
+  - thick fuzzy charcoal shawl with lighter patches sewn on with visible cross-stitches
+  - thin bony hands with long fingers; the red yarn ball is her signature prop
+  - warm sepia/beige aged-paper background, charcoal ink lines; the only saturated color is red
+- Older references (secondary): `nana-reference/character-sheet.jpg` (front, side, 3/4) and `nana-reference/portrait.jpg` (channel logo portrait). If they disagree with the master reference, the master reference wins.
+- In the code-drawn pipeline (animation-studio), NANA's `head()`/`nana()` drawing in each episode's `film.js` must follow the master reference; copy it from the previous episode, don't redraw her from scratch.
 - Same wording in every prompt; never change hair, glasses, shawl or head shape. Indoors she may wear grey felt slippers.
 - Recurring side characters, once introduced, get their own locked line here (add it when they first appear) and keep it in every later episode.
 
