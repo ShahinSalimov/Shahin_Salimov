@@ -1,6 +1,6 @@
 """MEH-İnşaat: AI şəklinin üstünə brend yazıları və real loqonu qoyur.
 
-İstifadə: python overlay.py <giriş.jpg> <çıxış.jpg> "<NÖMRƏ>" "<BAŞLIQ>" "<alt sətir>"
+İstifadə: python overlay.py <giriş.jpg> <çıxış.jpg> "<BAŞLIQ>" "<alt sətir>"
 """
 import sys
 from pathlib import Path
@@ -57,58 +57,41 @@ def fit_font(d, txt, path, size, max_w, spacing=0):
     return ImageFont.truetype(path, size)
 
 
-def build(src, dst, num, title, subtitle):
-    img = cover(Image.open(src).convert("RGB"), W, H).convert("RGBA")
+def build(src, dst, title, subtitle):
+    img = cover(Image.open(src).convert("RGBA"), W, H)
 
-    # yuxarı və aşağı tünd göy gradient (yazı oxunsun deyə)
-    top = Image.new("RGBA", (W, 700), NAVY + (0,))
-    top.putalpha(gradient(700, 235, 0))
+    # yüngül gradientlər: yalnız yazının arxası tündləşir
+    top = Image.new("RGBA", (W, 620), NAVY + (0,))
+    top.putalpha(gradient(620, 175, 0))
     img.alpha_composite(top, (0, 0))
-    bot = Image.new("RGBA", (W, 620), NAVY + (0,))
-    bot.putalpha(gradient(620, 0, 245))
-    img.alpha_composite(bot, (0, H - 620))
+    bot = Image.new("RGBA", (W, 300), NAVY + (0,))
+    bot.putalpha(gradient(300, 0, 190))
+    img.alpha_composite(bot, (0, H - 300))
 
-    d = ImageDraw.Draw(img)
+    # loqo + brend adı (kiçik)
+    logo = Image.open(LOGO).convert("RGBA").resize((104, 104), Image.LANCZOS)
+    img.alpha_composite(logo, ((W - 104) // 2, 64))
 
-    # loqo + brend adı
-    logo = Image.open(LOGO).convert("RGBA").resize((150, 150), Image.LANCZOS)
-    img.alpha_composite(logo, ((W - 150) // 2, 70))
-    text_center(d, 238, "MEH-İNŞAAT", ImageFont.truetype(F_BOLD, 34), GOLD_LIGHT, spacing=8)
-
-    # nömrə + nazik xətlər
-    f_num = ImageFont.truetype(F_MED, 30)
-    num_txt = f"— {num} —"
-    text_center(d, 330, num_txt, f_num, GOLD)
-
-    # başlıq (kölgəli)
-    f_title = fit_font(d, title, F_BOLD, 112, W - 120, spacing=4)
+    # bütün yazılar yumşaq kölgə ilə
     shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    sd = ImageDraw.Draw(shadow)
-    text_center(sd, 378, title, f_title, (0, 0, 0, 200), spacing=4)
-    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(8)))
-    d = ImageDraw.Draw(img)
-    text_center(d, 372, title, f_title, GOLD, spacing=4)
+    txt = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    sd, td = ImageDraw.Draw(shadow), ImageDraw.Draw(txt)
 
-    # alt sətir
-    f_sub = fit_font(d, subtitle, F_MED, 40, W - 200)
-    sy = 372 + f_title.size + 34
-    sw = d.textlength(subtitle, font=f_sub)
-    pill = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(pill).rounded_rectangle(
-        [(W - sw) / 2 - 34, sy - 14, (W + sw) / 2 + 34, sy + f_sub.size + 22],
-        radius=40, fill=NAVY + (200,), outline=GOLD + (255,), width=2)
-    img.alpha_composite(pill)
-    d = ImageDraw.Draw(img)
-    text_center(d, sy, subtitle, f_sub, WHITE)
+    def put(y, s, font, fill, spacing=0):
+        text_center(sd, y + 3, s, font, (0, 0, 0, 210), spacing)
+        text_center(td, y, s, font, fill, spacing)
 
-    # aşağı: qızılı xətt + telefon
-    y0 = H - 230
-    d.line([(W / 2 - 220, y0), (W / 2 + 220, y0)], fill=GOLD, width=3)
-    text_center(d, y0 + 30, "Əlaqə və sifariş", ImageFont.truetype(F_MED, 36), WHITE)
-    text_center(d, y0 + 85, PHONE, ImageFont.truetype(F_BOLD, 64), GOLD_LIGHT)
+    put(186, "MEH-İNŞAAT", ImageFont.truetype(F_BOLD, 26), GOLD_LIGHT, spacing=7)
+    f_title = fit_font(td, title, F_BOLD, 92, W - 160, spacing=3)
+    put(258, title, f_title, GOLD, spacing=3)
+    f_sub = fit_font(td, subtitle, F_MED, 38, W - 180)
+    put(258 + f_title.size + 26, subtitle, f_sub, WHITE)
+    put(H - 108, PHONE, ImageFont.truetype(F_BOLD, 46), GOLD_LIGHT)
 
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(7)))
+    img.alpha_composite(txt)
     img.convert("RGB").save(dst, quality=93)
 
 
 if __name__ == "__main__":
-    build(*sys.argv[1:6])
+    build(*sys.argv[1:5])
