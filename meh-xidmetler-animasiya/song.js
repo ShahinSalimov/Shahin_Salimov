@@ -40,18 +40,23 @@ for (const c of sc.chords) {
   for (const n of c.notes) { const { L, R } = I.padNote(n, c.t1 - c.t0, opts); pad.addStereo(L, R, c.t0, 0.09); }
 }
 
-// ---------- offbeat plucks in the services ----------
+// ---------- warm electric-piano chords on beats 1 and 3 (no plinky plucks) ----------
 clock.eachStep(2, 16, 8, (t, b, s) => {
-  if (s % 2 !== 1) return;
+  if (s % 4 !== 0) return;
   const c = sc.chordAt(t); if (!c) return;
-  for (const n of c.notes) keys.addMono(I.pluck(n + 12, { decay: 0.12, cutoff: 2600 }), t, 0.07, 0.25);
+  for (const n of c.notes) { const e = I.epiano(n, BEAT * 1.8, { index: 0.6, decay: 1.2 }); keys.addMono(e, t, 0.1); verb.addMono(e, t, 0.05); }
 });
+// soft strings under the whole service section
+for (const c of sc.chords) {
+  if (c.t0 < T(2) || c.t0 >= ev.outro) continue;
+  for (const n of c.notes) { const st = I.strings(n, c.t1 - c.t0, { attack: 0.5, release: 0.8, bright: 0.3, seed: c.bar }); brass.addStereo(st.L, st.R, c.t0, 0.16); }
+}
 
 // ---------- title hits: brass stab on each service downbeat ----------
 for (const s of SERVICES) {
   const c = sc.chordAt(s.t);
-  for (const n of c.notes) { const a = I.brassNote(n + 12, BEAT * 0.9, { stab: 1, seed: s.i }); brass.addStereo(a.L, a.R, s.t, 0.22); verb.addStereo(a.L, a.R, s.t, 0.08); }
-  fx.addMono(I.thud(70, 0.1), s.t, 0.5);
+  fx.addMono(I.thud(70, 0.1), s.t, 0.6);
+  fx.addMono(I.tom(90, 0.25), s.t, 0.25);
   // whoosh into the cut, ending an 8th early so the hit stays sharp
   fx.addMono(I.noiseSweep(0.6, 500, 5000, { q: 0.8, pink: true, shape: (x) => x * x }), s.t - 0.85, 0.22);
   // the icon drawing itself
@@ -59,20 +64,19 @@ for (const s of SERVICES) {
 }
 
 // ---------- bullets: each line is a marimba note ----------
-for (const n of sc.itemNotes) { const x = I.marimba(n.midi, { thock: 0.2 }); keys.addMono(x, n.t, 0.42, -0.2 + n.k * 0.2); verb.addMono(x, n.t, 0.15); dly.addMono(x, n.t, 0.06); }
+for (const n of sc.itemNotes) fx.addMono(I.paperFwip(0.8 + n.k * 0.1, 30 + n.svc * 3 + n.k), n.t - 0.02, 0.18, -0.2 + n.k * 0.2);
 
 // ---------- intro: blueprint line + logo ----------
 fx.addMono(I.scribble(1.8), ev.lineStart + 0.1, 0.12);
 fx.addMono(I.noiseSweep(1.4, 200, 7000, { q: 0.9, pink: true, shape: (x) => x * x }), ev.logo - 1.55, 0.35);
 fx.addMono(I.subBoom(2.0), ev.logo, 0.6);
-for (const n of ['F5', 'A5', 'C6', 'F6']) { const b = I.musicBox(m(n)); keys.addMono(b, ev.logo + 0.02, 0.12); verb.addMono(b, ev.logo, 0.2); }
-for (const n of ['C5', 'F5', 'A5']) { const b = I.marimba(m(n)); keys.addMono(b, ev.claim + ['C5', 'F5', 'A5'].indexOf(n) * BEAT / 2, 0.3); verb.addMono(b, ev.claim, 0.12); }
+for (const n of ['F3', 'C4', 'F4', 'A4']) { const st = I.strings(m(n), 3.5, { attack: 0.08, release: 1.2, bright: 0.4, seed: 3 }); brass.addStereo(st.L, st.R, ev.logo, 0.12); verb.addStereo(st.L, st.R, ev.logo, 0.08); }
 
 // ---------- outro ----------
 fx.addMono(I.noiseSweep(1.4, 200, 8000, { q: 0.9, pink: true, shape: (x) => x * x }), ev.outro - 1.55, 0.35);
 fx.addMono(I.subBoom(2.4), ev.outro, 0.75);
 for (const n of ['F4', 'A4', 'C5', 'E5']) { const a = I.brassNote(m(n), 2.4, { seed: 7 }); brass.addStereo(a.L, a.R, ev.outro, 0.2); verb.addStereo(a.L, a.R, ev.outro, 0.12); }
-['C6', 'A5', 'F5', 'C6'].forEach((n, k) => { const b = I.musicBox(m(n)); keys.addMono(b, ev.phone + k * BEAT, 0.16); verb.addMono(b, ev.phone + k * BEAT, 0.2); dly.addMono(b, ev.phone + k * BEAT, 0.08); });
+for (const n of ['Bb3', 'D4', 'F4', 'A4']) { const e = I.epiano(m(n), 3, { index: 0.5, decay: 2 }); keys.addMono(e, ev.phone, 0.14); verb.addMono(e, ev.phone, 0.1); }
 
 
 // ---------- ASMR: each service has its own close-up work sound, while its icon draws ----------
@@ -87,10 +91,10 @@ function hum(d, f, cut, env) { const o = buf(d), S = new Saw(), F = new SVF(); f
 const click = (seed) => noiseBand(0.03, 4500, 2, (t) => Math.exp(-t * 300), seed, false);
 const add = (b, t, g, pan = 0) => asmr.addMono(b, t, g, pan);
 const ASMR = {
-  tikinti: (t0) => { for (let k = 0; k < 4; k++) { const t = t0 + k * BEAT / 2; add(I.thud(150, 0.05), t, 0.5); add(tone(0.25, 2350 + k * 40, 28, 0.5), t, 0.3, -0.2); add(click(k + 3), t, 0.4); } },
+  tikinti: (t0) => { for (let k = 0; k < 4; k++) { const t = t0 + k * BEAT / 2; add(I.thud(150, 0.05), t, 0.5); add(click(k + 3), t, 0.4); } },
   temir: (t0) => { for (let k = 0; k < 2; k++) add(noiseBand(0.7, (t) => 700 + 500 * t, 1.2, (t) => Math.sin(Math.PI * t / 0.7) ** 2 * (0.7 + 0.3 * Math.sin(t * 90)), 20 + k), t0 + k * 0.75, 1.6, k ? 0.3 : -0.3); },
   havalandirma: (t0) => add(noiseBand(1.6, (t) => 500 + 900 * t / 1.6, 0.6, (t) => Math.sin(Math.PI * t / 1.6) ** 1.5, 31), t0, 1.3),
-  kondisioner: (t0) => { add(tone(0.09, 2000, 8, 0.6), t0, 0.35, 0.3); add(tone(0.09, 2600, 8, 0.6), t0 + 0.14, 0.35, 0.3); add(noiseBand(1.3, 1100, 0.7, (t) => Math.min(1, t / 0.3) * Math.exp(-(t - 0.3) * (t > 0.3 ? 1.5 : 0)), 41), t0 + 0.3, 1.1); },
+  kondisioner: (t0) => { add(click(42), t0, 0.6, 0.3); add(click(43), t0 + 0.14, 0.5, 0.3); add(noiseBand(1.3, 1100, 0.7, (t) => Math.min(1, t / 0.3) * Math.exp(-(t - 0.3) * (t > 0.3 ? 1.5 : 0)), 41), t0 + 0.3, 1.1); },
   elektrik: (t0) => { add(click(51), t0, 0.7, -0.2); add(click(52), t0 + 0.12, 0.6, 0.2); add(hum(1.3, 100, 900, (t) => Math.min(1, t / 0.1) * Math.exp(-t * 1.5) * 0.25), t0 + 0.2, 0.5);
     const R = U_rng(53); for (let k = 0; k < 9; k++) add(noiseBand(0.04, 3500, 1, (t) => Math.exp(-t * 120), 60 + k, false), t0 + 0.3 + R() * 0.9, 0.5 + R() * 0.4, R() - 0.5); },
   taxta: (t0) => { add(noiseBand(1.2, 2600, 1.5, (t) => Math.abs(Math.sin(2 * Math.PI * 3.3 * t)) * Math.min(1, (1.2 - t) * 4), 71), t0, 1.1, 0.15); add(I.woodTick(0.9), t0 + 1.25, 0.6); add(I.woodTick(1.1), t0 + 1.25 + BEAT / 2, 0.5); },
