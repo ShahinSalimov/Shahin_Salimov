@@ -53,6 +53,11 @@ Pipeline (kie.ai is connected via proxy, no key needed; send `Authorization: Bea
 5. Before turning keyframes into clips, look at every keyframe: NANA must match the reference (oval head, dot eyes, bun, cracked round glasses, patched grey shawl) and only one red object may be in color. Regenerate the ones that do not match.
 6. Download clips, join them in order with ffmpeg (add music/ambience if the clips have none), and deliver the final MP4 files to the user (SendUserFile), saved under `animasofff_output/episode-NN/` in the project.
 7. Then update `history.md` as above.
+8. **Upload to YouTube as PRIVATE (user's rule).** The user makes videos public himself. Upload all three (long + 2 shorts) to the NANA channel through vidIQ, always with `privacyStatus: "private"`, never public or scheduled:
+   - `vidiq_social_account_list` (platform YOUTUBE) for the channel's platformAccountId. If none is connected, call `vidiq_connect_youtube_channel`, show the link and wait.
+   - Get each MP4 into the vidIQ library with `vidiq_video_upload`: a public URL (e.g. kie.ai result URLs) or `localFile`. If the local file cannot be sent (proxy blocks the storage host), join the clips with `vidiq_compose` from their public URLs instead of ffmpeg, or tell the user.
+   - `vidiq_social_post_draft_create` with title (`Nana | Episode N: <Title>`; shorts: `<hook line> #shorts`), description from the channel template, tags, `categoryId` 1 (Film & Animation), privacyStatus private. Show the draft to the user; publish with `vidiq_social_post_publish` once he has approved uploading (a standing "upload private" approval covers this).
+   - Report the YouTube links and remind him to set the long episode as each Short's Related video.
 
 Write a short summary for the user in Azerbaijani: episode number, title, logline, what changed in the series, the hook for the next episode, length, and the files. No prompts.
 
