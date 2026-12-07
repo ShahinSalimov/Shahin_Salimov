@@ -4,17 +4,18 @@ Read before every "animasofff hazırla". After each package: append rows to the 
 
 ## Series state (true in NANA's world right now)
 
-- Next episode to make: **Episode 1**
-- Season in the story: early winter
+- Next episode to make: **Episode 2 (Table for Four)**
+- Season in the story: winter (the calendar is full of crossed-out days)
 - Who is in NANA's life: nobody (side characters not introduced yet)
-- What has changed so far: nothing; the serial has not started
-- Open hook from the last episode: none
+- What has changed so far: her routine is established; the shelves are full of returned boxes; she keeps knitting
+- Open hook from the last episode: a red circle on the calendar, a few days ahead: a date that matters to her (her birthday, Ep 2)
+- Look: NANA is drawn after `nana-reference/master-reference.jpg`; reuse `head()`/`nana()` from `nana-ep01/film.js`
 
 ## Season 1 arc (make episodes in this order; mark [done] when made)
 
 | Ep | Title | Season | Red object | Key event | Persistent change after it | Status |
 |---|---|---|---|---|---|---|
-| 1 | The Red Scarf | winter | scarf | she knits, sends the box by bus, it comes back; shelves full of returned boxes | establishes the routine | open |
+| 1 | The Red Scarf | winter | scarf | she knits, sends the box by bus, it comes back; shelves full of returned boxes | establishes the routine | done 2026-12-07 |
 | 2 | Table for Four | winter | napkins / candle | her birthday: she bakes a cake, three chairs stay empty | none | open |
 | 3 | The Phone | late winter | old rotary phone | the phone finally rings: it is a loan advert (satire) | none | open |
 | 4 | The Stray Dog | early spring | dog's knitted sweater | a stray dog arrives at the door, she knits it a red sweater | **the dog lives with her from now on** | open |
@@ -31,6 +32,9 @@ Shorts are summaries (trailers) of their own episode: same scenes, never the end
 
 | Date | Ep | Format | Title | Key event | Metaphor | Red object | Season | Ending | Hook to next |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-07 | 1 | LONG 92s 16:9 | The Red Scarf | knits a scarf, sends it by bus, the box comes back; reveal of shelves full of returned boxes; night, the yarn ball drops and rolls out the door as a red thread over the snow | the red thread between her and the world | scarf / yarn ball | winter | quiet sadness turning to small hope | red circle on the calendar |
+| 2026-12-07 | 1 | SHORT A 25s 9:16 | (summary: the start) | knitting, tying the box, the walk, the bus, the box comes back; cut before the shelves | | scarf | winter | open question | Full episode on the channel |
+| 2026-12-07 | 1 | SHORT B 26s 9:16 | (summary: the peak) | shelves of boxes, the faceless photos, table for four, the returned box, night knitting; cut before the yarn drops | | scarf | winter | open question | Full episode on the channel |
 
 ## Pre-series prototype (not canon)
 
