@@ -1,0 +1,7 @@
+{ "name": "MEH-İnşaat MMC", "tagline": "Tikinti və təmir xidmətləri",
+  "colors": { "primary": "#C9A45C", "secondary": "#E8CD8C", "ink": "#F4F1EA", "bg": "#0B1026", "onPrimary": "#0B1026" },
+  "fonts": { "display": { "family": "Montserrat", "file": "assets/fonts/Montserrat-800.ttf", "weight": 800 },
+             "body": { "family": "Montserrat", "file": "assets/fonts/Montserrat-500.ttf", "weight": 500 } },
+  "logo": "assets/logo.png", "cta": { "text": "Əlaqə və sifariş", "phone": "+994 70 711 22 54" },
+  "languages": ["az"], "tone": "sakit, inamlı, premium",
+  "claims": { "allowed": [], "forbidden": ["ən yaxşı", "zəmanət", "1 nömrəli", "ən ucuz"] } }
