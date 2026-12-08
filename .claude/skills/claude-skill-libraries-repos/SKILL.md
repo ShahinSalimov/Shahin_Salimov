@@ -21,3 +21,10 @@ Verified via GitHub search API on 2026-12-08.
 2. Read SKILL.md fully and `grep -rEn 'curl.*\|.*sh|base64 -d|eval|\.ssh'` over the skill folder.
 3. Copy only the skill folder (not the whole repo) to `.claude/skills/<name>/`, make frontmatter `name` equal the folder name.
 4. Commit on the development branch.
+
+## Second batch (10 "blind spot" skills), verified 2026-12-08
+Installed as-is: unslop (heydamir/unslop, CC BY 4.0, keep attribution), diagram-design (cathrynlavery, MIT), humanizer (blader, MIT), book-to-skill (virgiliojr94, MIT), ponytail (DietrichGebert, MIT; session-wide "minimal code" mode for coding tasks, say "stop ponytail" to turn off), last30days (mvanhorn, MIT; 20MB; most sources want API keys such as SCRAPECREATORS, XAI, OPENAI, BRAVE; which sources work without a key is not verified).
+Already present: ui-ux-pro-max (installed earlier), superpowers (plugin).
+Not installed on purpose:
+- JuliusBrussee/caveman (Apache-2.0/MIT): makes every reply terse. Conflicts with Shahin's preference for detailed answers; install only if he asks.
+- D4Vinci/Scrapling (BSD-3): its purpose is bypassing anti-bot and Cloudflare protection on pages. Use official APIs or connectors for client data; for plain public pages web fetch is enough. Install only if Shahin confirms a lawful, permitted target.
