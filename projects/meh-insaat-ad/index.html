@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>MEH-İNŞAAT MMC — sınaq reklamı (9:16, 15 san)</title>
+<style>
+  html,body{margin:0;background:#06142E}
+  canvas{display:block;width:1080px;height:1920px}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+/* Hər kadr yalnız zamanın funksiyasıdır: render(t) — Date.now/Math.random yoxdur. */
+const W = 1080, H = 1920, DUR = 15;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const NAVY = '#0A1F44', DEEP = '#06142E', MID = '#17376E', GOLD = '#D4AF5A', WHITE = '#FFFFFF';
+const FONT = 'Inter, "DejaVu Sans", sans-serif';
+
+/* Mətnlər (redaktə üçün bir yerdə) */
+const COPY = {
+  hook1a: 'TƏMİR', hook1b: 'LAZIMDIR?',
+  hook2a: 'TİKİNTİ', hook2b: 'PLANINIZ VAR?',
+  steps: ['Planlayırıq', 'Quraşdırırıq', 'Təhvil veririk'],
+  company: 'MEH-İNŞAAT MMC',
+  tagline: 'TƏMİR VƏ TİKİNTİ XİDMƏTLƏRİ',
+  ctaLabel: 'ZƏNG EDİN',
+  phone: '+994 70 711 22 54'
+};
+
+/* Tikinti səhnəsinin cədvəli (audio.py ilə eyni dəyərlər) */
+const GROUND = 1430, FLOOR_H = 58, STEP = 0.2;
+const BUILD = [
+  { x: 250, w: 170, floors: 7,  start: 5.2 },
+  { x: 440, w: 210, floors: 11, start: 5.5 },
+  { x: 670, w: 160, floors: 8,  start: 5.9 },
+  { x: 850, w: 130, floors: 5,  start: 6.4 }
+];
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const pr = (t, a, b) => clamp((t - a) / (b - a));
+const oC = x => 1 - Math.pow(1 - x, 3);
+const ioC = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const oB = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+const logo = new Image();
+logo.src = 'assets/logo.jpg';
+window.ready = logo.decode().then(() => document.fonts.load('900 100px Inter')).then(() => document.fonts.load('700 40px Inter')).then(() => true);
+
+function fit(str, size, weight, maxW, spacing = 0) {
+  g.font = `${weight} ${size}px ${FONT}`; g.letterSpacing = spacing + 'px';
+  const w = g.measureText(str).width;
+  return w > maxW ? size * maxW / w : size;
+}
+function text(str, x, y, size, color, weight, o = {}) {
+  const { align = 'center', alpha = 1, scale = 1, spacing = 0, maxW = 860, dy = 0 } = o;
+  const s = fit(str, size, weight, maxW / scale, spacing);
+  g.save();
+  g.globalAlpha *= alpha;
+  g.translate(x, y + dy); g.scale(scale, scale);
+  g.font = `${weight} ${s}px ${FONT}`; g.letterSpacing = spacing + 'px';
+  g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillStyle = color;
+  g.fillText(str, 0, 0);
+  g.restore(); g.letterSpacing = '0px';
+}
+function rr(x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+
+function background(t) {
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, DEEP); gr.addColorStop(.55, NAVY); gr.addColorStop(1, DEEP);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const p = .5 + .5 * pr(t, 0, 1.2);
+  for (let x = 0; x <= W; x += 60) {
+    g.strokeStyle = (x % 300 === 0) ? 'rgba(212,175,90,.16)' : 'rgba(255,255,255,.055)';
+    g.lineWidth = 2; g.beginPath(); g.moveTo(x, H / 2 - H * p / 2); g.lineTo(x, H / 2 + H * p / 2); g.stroke();
+  }
+  for (let y = 0; y <= H; y += 60) {
+    g.strokeStyle = (y % 300 === 0) ? 'rgba(212,175,90,.16)' : 'rgba(255,255,255,.055)';
+    g.lineWidth = 2; g.beginPath(); g.moveTo(W / 2 - W * p / 2, y); g.lineTo(W / 2 + W * p / 2, y); g.stroke();
+  }
+  const vg = g.createRadialGradient(W / 2, H / 2, 300, W / 2, H / 2, 1300);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)');
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+}
+
+function sweep(t, t0) {
+  const p = pr(t, t0, t0 + .32); if (p <= 0 || p >= 1) return;
+  const x = -260 + (W + 520) * ioC(p);
+  const gr = g.createLinearGradient(x - 130, 0, x + 130, 0);
+  gr.addColorStop(0, 'rgba(212,175,90,0)'); gr.addColorStop(.5, 'rgba(212,175,90,.55)'); gr.addColorStop(1, 'rgba(212,175,90,0)');
+  g.fillStyle = gr; g.fillRect(x - 130, 0, 260, H);
+}
+
+function hook(t, a, b, l1, l2, c1size, c2size) {
+  const tin = t - a, enter = pr(tin, 0, .4), exit = pr(t, b - .28, b);
+  if (t < a || t >= b) return;
+  const alpha = 1 - exit;
+  const sc = 1 + .12 * (1 - oC(enter));
+  const dy = -60 * ioC(exit);
+  g.save(); g.globalAlpha = alpha;
+  text(l1, W / 2, 940, c1size, WHITE, 900, { scale: sc, dy, maxW: 860 });
+  text(l2, W / 2, 940 + c2size * 1.12 + 20, c2size, GOLD, 900, { scale: sc, dy, maxW: 860 });
+  const uw = 340 * oC(pr(tin, .1, .7));
+  g.fillStyle = GOLD; g.fillRect(W / 2 - uw / 2, 940 + c2size * 1.12 + 70 + dy, uw, 10);
+  g.restore();
+}
+
+function crane(t, a) {
+  const tower = oC(pr(t, 5.0, 6.2)), jib = oC(pr(t, 5.8, 6.7));
+  const tx = 150, topY = GROUND - 580 * tower;
+  g.save(); g.strokeStyle = GOLD; g.fillStyle = GOLD; g.lineWidth = 5; g.globalAlpha *= a;
+  g.beginPath(); g.moveTo(tx - 16, GROUND); g.lineTo(tx - 16, topY); g.moveTo(tx + 16, GROUND); g.lineTo(tx + 16, topY); g.stroke();
+  g.lineWidth = 3; g.beginPath();
+  for (let y = GROUND; y > topY + 30; y -= 60) { g.moveTo(tx - 16, y); g.lineTo(tx + 16, y - 60); g.moveTo(tx + 16, y); g.lineTo(tx - 16, y - 60); }
+  g.stroke();
+  if (jib > 0) {
+    const jy = topY, left = tx - 110 * jib, right = tx + 520 * jib;
+    g.lineWidth = 7; g.beginPath(); g.moveTo(left, jy); g.lineTo(right, jy); g.stroke();
+    g.lineWidth = 3; g.beginPath(); g.moveTo(tx, jy - 70); g.lineTo(right, jy); g.moveTo(tx, jy - 70); g.lineTo(left, jy); g.stroke();
+    g.beginPath(); g.moveTo(tx, jy - 70); g.lineTo(tx, jy); g.stroke();
+    g.fillRect(left - 6, jy, 44, 38);
+    const trolley = tx + 150 + 130 * Math.sin((t - 6) * 1.0) * jib, len = 130 + 70 * Math.sin((t - 6) * .7 + 1);
+    const sw = .07 * Math.sin((t - 6) * 2.1);
+    g.fillRect(trolley - 12, jy, 24, 14);
+    g.lineWidth = 3; g.beginPath(); g.moveTo(trolley, jy + 14); g.lineTo(trolley + Math.sin(sw) * len, jy + 14 + Math.cos(sw) * len); g.stroke();
+    g.fillRect(trolley + Math.sin(sw) * len - 32, jy + 14 + Math.cos(sw) * len, 64, 44);
+  }
+  g.restore();
+}
+
+function buildings(t, a) {
+  g.save(); g.globalAlpha *= a;
+  const gl = pr(t, 5.0, 5.9);
+  g.strokeStyle = GOLD; g.lineWidth = 6; g.beginPath();
+  g.moveTo(W / 2 - 480 * oC(gl), GROUND + 3); g.lineTo(W / 2 + 480 * oC(gl), GROUND + 3); g.stroke();
+  BUILD.forEach((b, bi) => {
+    for (let k = 0; k < b.floors; k++) {
+      const s = pr(t, b.start + k * STEP, b.start + k * STEP + .22); if (s <= 0) continue;
+      const h = FLOOR_H * oC(s), y = GROUND - k * FLOOR_H - h;
+      g.fillStyle = MID; g.fillRect(b.x, y, b.w, h);
+      g.strokeStyle = 'rgba(212,175,90,.55)'; g.lineWidth = 2; g.strokeRect(b.x, y, b.w, h);
+      if (s > .6) {
+        const cols = Math.floor((b.w - 20) / 44);
+        const ox = b.x + (b.w - cols * 44 + 20) / 2;
+        for (let c = 0; c < cols; c++) {
+          const lit = t > 7.9 + rnd(bi * 100 + k * 10 + c) * 1.6;
+          g.fillStyle = lit ? GOLD : '#1F4486';
+          g.fillRect(ox + c * 44, y + 14, 24, 30);
+        }
+      }
+    }
+    const done = b.start + (b.floors - 1) * STEP + .22;
+    if (t > done) {
+      const rp = oC(pr(t, done, done + .3));
+      g.fillStyle = GOLD; g.fillRect(b.x - 6, GROUND - b.floors * FLOOR_H - 8, (b.w + 12) * rp, 8);
+    }
+  });
+  g.restore();
+}
+
+function steps(t, a) {
+  const times = [5.2, 6.6, 8.2];
+  COPY.steps.forEach((s, i) => {
+    const p = pr(t, times[i], times[i] + .45); if (p <= 0) return;
+    const y = 470 + i * 120, e = oC(p);
+    g.save(); g.globalAlpha *= a * e;
+    text('0' + (i + 1), 110, y - 14, 38, GOLD, 800, { align: 'left', spacing: 3 });
+    text(s, 190, y, 84, WHITE, 800, { align: 'left', maxW: 760, dy: 30 * (1 - e) });
+    g.restore();
+  });
+}
+
+function endCard(t) {
+  if (t < 10.0) return;
+  const glowP = pr(t, 10.0, 11.0);
+  const glow = g.createRadialGradient(W / 2, 700, 40, W / 2, 700, 620);
+  glow.addColorStop(0, `rgba(212,175,90,${.28 * glowP})`); glow.addColorStop(1, 'rgba(212,175,90,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, W, 1400);
+  [0, .15].forEach(d => {
+    const p = pr(t, 10.0 + d, 10.95 + d); if (p <= 0 || p >= 1) return;
+    g.strokeStyle = `rgba(212,175,90,${.8 * (1 - p)})`; g.lineWidth = 6;
+    g.beginPath(); g.arc(W / 2, 700, 120 + 640 * oC(p), 0, Math.PI * 2); g.stroke();
+  });
+  const cp = pr(t, 10.0, 10.7), sc = .55 + .45 * oB(cp), cx = W / 2, cy = 700;
+  g.save(); g.globalAlpha = pr(t, 10.0, 10.18);
+  g.translate(cx, cy); g.scale(sc, sc);
+  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 50; g.shadowOffsetY = 18;
+  g.fillStyle = WHITE; g.beginPath(); g.arc(0, 0, 232, 0, Math.PI * 2); g.fill();
+  g.shadowColor = 'transparent';
+  g.strokeStyle = GOLD; g.lineWidth = 8; g.beginPath(); g.arc(0, 0, 232, 0, Math.PI * 2); g.stroke();
+  /* Loqo dəyişdirilmir: yalnız şəklin ağ kənarı kəsilir (mənbə 200x216 px, ring ≈ x44-180, y44-178) */
+  g.save(); g.beginPath(); g.arc(0, 0, 222, 0, Math.PI * 2); g.clip();
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(logo, 36, 35, 152, 152, -222, -222, 444, 444);
+  g.restore();
+  g.restore();
+  text(COPY.company, W / 2, 1110, 78, WHITE, 800, { alpha: oC(pr(t, 10.5, 11.0)), dy: 24 * (1 - oC(pr(t, 10.5, 11.0))), spacing: 2 });
+  text(COPY.tagline, W / 2, 1180, 38, GOLD, 700, { alpha: oC(pr(t, 10.8, 11.3)), dy: 24 * (1 - oC(pr(t, 10.8, 11.3))), spacing: 4, maxW: 880 });
+  const cta = oC(pr(t, 12.0, 12.6));
+  if (cta > 0) {
+    const pulse = t > 12.7 ? 1 + .014 * Math.sin((t - 12.7) * 5.5) : 1;
+    text(COPY.ctaLabel, W / 2, 1305, 38, WHITE, 700, { alpha: cta, spacing: 10 });
+    g.save(); g.globalAlpha = cta; g.translate(W / 2, 1415 + 30 * (1 - cta)); g.scale(pulse, pulse);
+    g.shadowColor = 'rgba(212,175,90,.45)'; g.shadowBlur = 40;
+    g.fillStyle = GOLD; rr(-380, -66, 760, 132, 66); g.fill();
+    g.shadowColor = 'transparent';
+    text(COPY.phone, 0, 26, 68, NAVY, 900, { maxW: 700 });
+    g.restore();
+  }
+}
+
+function render(t) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  background(t);
+  hook(t, 0, 2.6, COPY.hook1a, COPY.hook1b, 230, 130);
+  hook(t, 2.6, 5.0, COPY.hook2a, COPY.hook2b, 210, 100);
+  const a3 = pr(t, 5.0, 5.15) * (1 - pr(t, 9.3, 9.9));
+  if (a3 > 0) { crane(t, a3); buildings(t, a3); steps(t, a3); }
+  sweep(t, 2.45); sweep(t, 4.85);
+  endCard(t);
+}
+window.render = render; window.DUR = DUR;
+</script>
+</body>
+</html>
