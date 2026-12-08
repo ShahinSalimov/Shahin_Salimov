@@ -30,6 +30,8 @@ License note: AGPL means if you host a modified version for a client, you must o
 - GrapesJS/grapesjs (26k), givanz/VvvebJs (Apache-2.0, 9k), webstudio-is/webstudio (AGPL, 9k), microweber/microweber (MIT, 3k), getgrav/grav (MIT, 16k), HugoBlox/kit (MIT, 10k, AI-built Markdown sites), halo-dev/halo (GPL-3.0, 41k)
 - JCodesMore/ai-website-cloner-template (MIT, 41k) - cloning a site is only for sites the client owns or has permission to rebuild
 
+- See also skill self-hosted-business-stack (Twenty, Chatwoot, Medusa, ERPNext, listmonk, Plausible with verified commands)
+
 ## Skills already installed for this
 ui-ux-pro-max, banner-design, mkt-seo-audit, mkt-copywriting, plus built-ins: frontend-design, web-artifacts-builder, brand-landingpage, ecc:nextjs-turbopack, hostinger connector (deploy).
 
