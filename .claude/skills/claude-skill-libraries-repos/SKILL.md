@@ -28,3 +28,7 @@ Already present: ui-ux-pro-max (installed earlier), superpowers (plugin).
 Not installed on purpose:
 - JuliusBrussee/caveman (Apache-2.0/MIT): makes every reply terse. Conflicts with Shahin's preference for detailed answers; install only if he asks.
 - D4Vinci/Scrapling (BSD-3): its purpose is bypassing anti-bot and Cloudflare protection on pages. Use official APIs or connectors for client data; for plain public pages web fetch is enough. Install only if Shahin confirms a lawful, permitted target.
+
+## Third batch (motion/animation), installed 2026-12-08
+- greensock/gsap-skills (MIT): gsap-core, gsap-timeline, gsap-scrolltrigger, gsap-plugins, gsap-utils, gsap-react, gsap-frameworks, gsap-performance. For web animation in client sites. Check GSAP's own license terms for commercial client work before shipping.
+- LottieFiles/motion-design-skill (MIT): motion-design.
