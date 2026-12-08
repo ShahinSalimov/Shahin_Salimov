@@ -35,7 +35,7 @@ Licensing: AGPL/GPL/NOASSERTION repos are fine to run locally; check terms befor
 - TMElyralab/MuseTalk (MIT, 7k) - real-time lip sync
 - antgroup/echomimic_v2 (Apache-2.0, 4.7k) - half-body human animation from audio
 - KlingAIResearch/LivePortrait (19k) - portrait animation
-- duixcom/Duix-Avatar (19k... see repo) - offline digital human
+- duixcom/Duix-Avatar (16.7k, NOASSERTION) - offline digital human
 - facefusion/facefusion (30k, NOASSERTION) - face tools; only with consent of the person shown
 - OpenTalker/SadTalker (14k, last push 2024)
 - DanielSWolf/rhubarb-lip-sync (2D mouth animation)

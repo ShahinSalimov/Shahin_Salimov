@@ -20,7 +20,7 @@ Verified via GitHub search API on 2026-12-08.
 - OpenBMB/VoxCPM (Apache-2.0, 44k) - multilingual TTS
 - QwenAudio/CosyVoice (Apache-2.0, 25k), index-tts/index-tts (25k), myshell-ai/OpenVoice (MIT, 38k), coqui-ai/TTS (MPL-2.0, 46k, unmaintained since 2024; prefer idiap fork)
 - abus-aikorea/voice-pro (GPL-3.0, 14k) - WebUI with Edge-TTS and Kokoro
-- Already in video-creation-repos-toolkit: edge-tts, kokoro-onnx, bark. Installed skill for Kokoro: anthropics youtube-voiceover-kokoro.
+- Already in video-creation-repos-toolkit: edge-tts, kokoro-onnx, bark. Related installed skill: anthropic-skills:youtube-voiceover-kokoro.
 - Check Azerbaijani support per model before promising it to a client; test a sample first. I have not verified az support for any of these.
 
 ## Browser/desktop DAWs (reference for building music software)
