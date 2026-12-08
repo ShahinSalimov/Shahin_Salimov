@@ -7,7 +7,7 @@ description: Index of large verified GitHub skill/agent libraries (anthropics/sk
 Verified via GitHub search API on 2026-12-08.
 
 - anthropics/skills (205k) - official skills (docx, pdf, pptx, xlsx, mcp-builder, webapp-testing, canvas-design)
-- coreyhaines31/marketingskills (MIT, 65k) - ~50 marketing skills; 6 installed with mkt- prefix. Others to add on demand: ads, emails, cold-email, launch, pricing, referrals, influencer-marketing, programmatic-seo, ai-seo
+- coreyhaines31/marketingskills (MIT, 65k) - ~50 marketing skills; 17 installed with mkt- prefix (social, video, image, ad-creative, copywriting, content-strategy, seo-audit, ads, emails, launch, influencer-marketing, ai-seo, programmatic-seo, cold-email, offers, pricing, referrals). ~30 more remain in the repo
 - nextlevelbuilder/ui-ux-pro-max-skill (MIT, 160k) - also has brand, design-system, slides, ui-styling skills
 - addyosmani/agent-skills (MIT, 123k), wshobson/agents (MIT, 43k), VoltAgent/awesome-agent-skills (MIT, 38k, 1000+ skills index)
 - Leonxlnx/taste-skill (MIT, 127k), pbakaus/impeccable (Apache-2.0, 124k) - design taste/polish

@@ -8,6 +8,7 @@ Verified with the GitHub search API on 2026-12-08 (stars / license / last push).
 Licensing: AGPL/GPL/NOASSERTION repos are fine to run locally; check terms before shipping them inside a paid client product.
 
 ## Open video models (run locally or via ComfyUI)
+- (setup guide: comfyui-setup skill)
 - Wan-Video/Wan2.2 (Apache-2.0, 19k) - text/image-to-video, strong realism
 - Lightricks/LTX-Video (Apache-2.0, 11k) - fast open video model
 - zai-org/CogVideo (Apache-2.0, 13k) - CogVideoX t2v/i2v
