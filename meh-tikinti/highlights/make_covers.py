@@ -46,21 +46,32 @@ def polyline(d, pts, w, col):
     r = w / 2
     for p in (pts[0], pts[-1]): d.ellipse([p[0]-r, p[1]-r, p[0]+r, p[1]+r], fill=col)
 
+LABELS = {'tikinti':'TİKİNTİ','temir':'TƏMİR','havalandirma':'HAVALANDIRMA','kondisioner':'KONDİSİONER','elektrik':'ELEKTRİK','taxta':'TAXTA İŞLƏRİ','isiq':'İŞIQ DİRƏKLƏRİ','elaqe':'ƏLAQƏ'}
+FONT8 = '/home/user/Shahin_Salimov/meh-xidmetler-animasiya/assets/fonts/Montserrat-800.ttf'
+
 def cover(key):
     im = background()
     # medallion shadow
     sh = Image.new('RGBA', im.size, (0,0,0,0)); sd = ImageDraw.Draw(sh)
-    R = 410*SS
+    R = 495*SS
     sd.ellipse([CX*SS-R, CY*SS-R+18*SS, CX*SS+R, CY*SS+R+18*SS], fill=(120,90,30,60))
     im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(30*SS)))
     d = ImageDraw.Draw(im)
     d.ellipse([CX*SS-R, CY*SS-R, CX*SS+R, CY*SS+R], fill=(255,255,255), outline=GOLD, width=8*SS)
-    R2 = R + 30*SS
+    R2 = R + 24*SS
     d.ellipse([CX*SS-R2, CY*SS-R2, CX*SS+R2, CY*SS+R2], outline=GOLD+(110,), width=3*SS)
-    s = 300*SS; lw = 22*SS
+    s = 235*SS; lw = 19*SS; oy = -110*SS
     dx = 0.11 if key == 'elaqe' else 0
+    lab = LABELS[key]; size = 120
+    while True:
+        f = ImageFont.truetype(FONT8, size*SS)
+        if d.textlength(lab, font=f) <= 790*SS or size <= 50: break
+        size -= 2
+    tw = d.textlength(lab, font=f)
+    d.text((CX*SS - tw/2, CY*SS + 200*SS), lab, font=f, fill=(36,38,45))
+    d.rectangle([CX*SS-60*SS, CY*SS+170*SS, CX*SS+60*SS, CY*SS+176*SS], fill=GOLD)
     for path in ICONS[key]:
-        pts = [(CX*SS + (x+dx)*s, CY*SS + y*s) for x, y in path]
+        pts = [(CX*SS + (x+dx)*s, CY*SS + oy + y*s) for x, y in path]
         polyline(d, pts, lw, GOLD)
     return im.resize((W, H), Image.LANCZOS).convert('RGB')
 
