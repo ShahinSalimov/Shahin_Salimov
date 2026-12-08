@@ -49,3 +49,6 @@ Licensing: AGPL/GPL/NOASSERTION repos are fine to run locally; check terms befor
 1. Client-facing realistic work: keep faces/logos from reference images unchanged; do not use face-swap tools on real people without written consent.
 2. Prompt writing for Kling/Veo/Seedance/Wan: use installed skills social-media-skills:kling, :veo-3, anthropic-skills:video-model-prompting first; this catalog is for choosing tools.
 3. Clone big repos into the scratchpad, never into the project; read SKILL.md before running anything.
+
+## See also (added later)
+- claude-code-video-references: verdicts on 14 more repos, including the fake aicomicbuilder-generator. Installed: lemo-opuscar, claude-animation-base.
