@@ -1,0 +1,25 @@
+<template>
+  <style>
+    #root { position:absolute; inset:0; font-family:"Inter",sans-serif; color:#fff; }
+    #sv-head { position:absolute; left:124px; top:318px; font-weight:700; font-size:36px; letter-spacing:.2em; color:#22d3ee; }
+    .sv-card { position:absolute; left:124px; width:660px; height:160px; border-radius:36px; background:rgba(255,255,255,.07); border:2px solid rgba(255,255,255,.14); display:flex; align-items:center; gap:28px; padding:0 28px; }
+    .sv-ic { width:104px; height:104px; border-radius:28px; display:flex; align-items:center; justify-content:center; flex:none; }
+    .sv-t { font-weight:900; font-size:42px; letter-spacing:-.01em; white-space:nowrap; }
+    .sv-s { font-weight:500; font-size:28px; color:#94a3b8; margin-top:8px; white-space:nowrap; }
+    #sv-c0{top:410px}#sv-i0{background:#22d3ee}#sv-c1{top:600px}#sv-i1{background:#8b5cf6}#sv-c2{top:790px}#sv-i2{background:#ec4899}#sv-c3{top:980px}#sv-i3{background:#f97316}
+  </style>
+  <div id="root" data-composition-id="services" data-width="1080" data-height="1920">
+    <div id="sv-head" class="clip" data-start="0" data-duration="6.2">NƏ EDİRİK</div>
+    <div id='sv-c0' class='sv-card clip' data-start='0' data-duration='6.2'><div id='sv-i0' class='sv-ic'><svg viewBox='0 0 96 96' width='84' height='84'><path d='M30 22 L66 45 L30 68 Z' fill='#fff'/></svg></div><div class='sv-tx'><div class='sv-t'>AI reklam videoları</div><div class='sv-s'>Instagram və TikTok üçün</div></div></div><div id='sv-c1' class='sv-card clip' data-start='0' data-duration='6.2'><div id='sv-i1' class='sv-ic'><svg viewBox='0 0 96 96' width='84' height='84'><path d='M38 24 L18 45 L38 66 M58 24 L78 45 L58 66' fill='none' stroke='#fff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg></div><div class='sv-tx'><div class='sv-t'>Veb saytlar</div><div class='sv-s'>Biznes üçün sürətli sayt</div></div></div><div id='sv-c2' class='sv-card clip' data-start='0' data-duration='6.2'><div id='sv-i2' class='sv-ic'><svg viewBox='0 0 96 96' width='84' height='84'><g fill='#fff'><rect x='18' y='48' width='16' height='24' rx='4'/><rect x='40' y='34' width='16' height='38' rx='4'/><rect x='62' y='18' width='16' height='54' rx='4'/></g></svg></div><div class='sv-tx'><div class='sv-t'>İdarəetmə sistemləri</div><div class='sv-s'>CRM, anbar, hesabat</div></div></div><div id='sv-c3' class='sv-card clip' data-start='0' data-duration='6.2'><div id='sv-i3' class='sv-ic'><svg viewBox='0 0 96 96' width='84' height='84'><g fill='#fff'><rect x='14' y='26' width='34' height='16' rx='5'/><rect x='54' y='26' width='28' height='16' rx='5'/><rect x='14' y='52' width='24' height='16' rx='5'/><rect x='44' y='52' width='38' height='16' rx='5'/></g></svg></div><div class='sv-tx'><div class='sv-t'>Video edit</div><div class='sv-s'>Montaj, subtitr, effekt</div></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#sv-head", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: .3, ease: "power3.out" }, 0.05);
+    for (let i = 0; i < 4; i++) {
+      tl.fromTo("#sv-c" + i, { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: .45, ease: "power3.out" }, 0.3 + i * 1.1);
+      tl.fromTo("#sv-i" + i, { scale: .6 }, { scale: 1, duration: .4, ease: "back.out(2)" }, 0.4 + i * 1.1);
+    }
+    tl.fromTo(["#sv-head", ".sv-card"], { opacity: 1 }, { opacity: 0, duration: .25, ease: "power2.in" }, 5.9);
+    window.__timelines["services"] = tl;
+  </script>
+</template>

@@ -53,3 +53,5 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+node_modules/
+ads/salimofff-ad/.hyperframes/

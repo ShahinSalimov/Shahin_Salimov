@@ -1,0 +1,26 @@
+<template>
+  <style>
+    #root { position:absolute; inset:0; font-family:"Inter",sans-serif; color:#fff; }
+    #hook-rec { position:absolute; left:124px; top:150px; display:flex; align-items:center; gap:18px; font-weight:700; font-size:34px; letter-spacing:.2em; }
+    #hook-dot { width:26px; height:26px; border-radius:50%; background:#ef4444; box-shadow:0 0 24px #ef4444; }
+    .hook-l { position:absolute; left:124px; font-weight:900; font-size:124px; line-height:1; letter-spacing:-.03em; white-space:nowrap; }
+    #hook-l1 { top:560px; } #hook-l2 { top:700px; } #hook-l3 { top:840px; background:linear-gradient(90deg,#22d3ee,#8b5cf6 60%,#ec4899); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    #hook-sub { position:absolute; left:124px; top:1030px; font-weight:600; font-size:44px; color:#cbd5e1; }
+  </style>
+  <div id="root" data-composition-id="hook" data-width="1080" data-height="1920">
+    <div id="hook-rec" class="clip" data-start="0" data-duration="2.8"><div id="hook-dot"></div>REC</div>
+    <div id="hook-l1" class="hook-l clip" data-start="0" data-duration="2.8">Biznesin</div>
+    <div id="hook-l2" class="hook-l clip" data-start="0" data-duration="2.8">hələ də</div>
+    <div id="hook-l3" class="hook-l clip" data-start="0" data-duration="2.8">videosuz?</div>
+    <div id="hook-sub" class="clip" data-start="0" data-duration="2.8">AI ilə reklam çarxı hazırdır.</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#hook-dot", { opacity: 1 }, { opacity: .25, duration: .4, repeat: 5, yoyo: true, ease: "none" }, 0);
+    tl.fromTo("#hook-l1", { x: 0 }, { x: 0, duration: .01 }, 0);
+    tl.fromTo("#hook-l3", { scale: 1, transformOrigin: "0% 50%" }, { scale: 1.08, duration: .25, ease: "power2.out", yoyo: true, repeat: 1 }, .7);
+    tl.fromTo("#hook-sub", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .35, ease: "power3.out" }, 1.0);
+    tl.fromTo([".hook-l", "#hook-sub", "#hook-rec"], { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(14px)", duration: .25, ease: "power2.in" }, 2.5);
+    window.__timelines["hook"] = tl;
+  </script>
+</template>

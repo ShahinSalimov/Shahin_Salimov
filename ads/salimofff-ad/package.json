@@ -1,0 +1,11 @@
+{
+  "name": "salimofff-ad",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.21 preview",
+    "check": "npx --yes hyperframes@0.10.21 check",
+    "render": "npx --yes hyperframes@0.10.21 render",
+    "share": "npx --yes hyperframes@0.10.21 share"
+  }
+}

@@ -1,0 +1,36 @@
+<template>
+  <style>
+    #root { position:absolute; inset:0; font-family:"Inter",sans-serif; color:#fff; }
+    #logo-mark { position:absolute; left:264px; top:470px; width:480px; height:480px; }
+    #logo-name { position:absolute; left:124px; width:760px; top:1010px; text-align:center; font-weight:900; font-size:116px; letter-spacing:-.03em; }
+    #logo-tag { position:absolute; left:124px; width:760px; top:1160px; text-align:center; font-weight:600; font-size:42px; color:#94a3b8; letter-spacing:.04em; }
+  </style>
+  <div id="root" data-composition-id="logo" data-width="1080" data-height="1920">
+    <svg id="logo-mark" class="clip" data-start="0" data-duration="3.2" viewBox="0 0 240 240">
+      <defs>
+        <linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+        <mask id="logo-m"><rect width="240" height="240" fill="#fff"/><path d="M82 38 C82 22 38 20 38 42 C38 62 82 58 82 80 C82 100 36 98 36 82" transform="translate(49 47) scale(1.2)" fill="none" stroke="#000" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></mask>
+      </defs>
+      <g id="logo-disc" mask="url(#logo-m)">
+        <circle cx="120" cy="120" r="88" fill="url(#logo-g)"/>
+        <g id="logo-blades" stroke="#0b1020" stroke-width="3" opacity=".55">
+          <line x1="120" y1="120" x2="208" y2="120"/><line x1="120" y1="120" x2="164" y2="196.2"/><line x1="120" y1="120" x2="76" y2="196.2"/>
+          <line x1="120" y1="120" x2="32" y2="120"/><line x1="120" y1="120" x2="76" y2="43.8"/><line x1="120" y1="120" x2="164" y2="43.8"/>
+        </g>
+        <circle cx="120" cy="120" r="88" fill="none" stroke="#fff" stroke-width="4" opacity=".35"/>
+      </g>
+    </svg>
+    <div id="logo-name" class="clip" data-start="0" data-duration="3.2">Salimofff</div>
+    <div id="logo-tag" class="clip" data-start="0" data-duration="3.2">AI video · Veb · Sistem · Edit</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#logo-disc", { scale: 0.05, rotation: -180, opacity: 0, svgOrigin: "120 120" }, { scale: 1, rotation: 0, opacity: 1, svgOrigin: "120 120", duration: .8, ease: "back.out(1.4)" }, .1);
+    tl.fromTo("#logo-blades", { rotation: 0, svgOrigin: "120 120" }, { rotation: 60, svgOrigin: "120 120", duration: 1.6, ease: "power2.inOut" }, .1);
+    tl.fromTo("#logo-name", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45, ease: "power3.out" }, .75);
+    tl.fromTo("#logo-tag", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .4, ease: "power3.out" }, 1.05);
+    tl.fromTo("#logo-mark", { scale: 1, transformOrigin: "50% 50%" }, { scale: 1.04, duration: 1.4, ease: "sine.inOut" }, 1.0);
+    tl.fromTo(["#logo-mark", "#logo-name", "#logo-tag"], { opacity: 1 }, { opacity: 0, duration: .25, ease: "power2.in" }, 2.95);
+    window.__timelines["logo"] = tl;
+  </script>
+</template>
