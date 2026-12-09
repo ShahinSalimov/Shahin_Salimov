@@ -150,6 +150,7 @@ export const SceneS7: React.FC = () => {
   const f = useCurrentFrame();
   const t = timing.s7;
   const base = 1400;
+  const dingS = useSpr(t.ding, 8);
   return (
     <AbsoluteFill>
       <Bg />
@@ -169,7 +170,7 @@ export const SceneS7: React.FC = () => {
         );
       })}
       {f >= t.ding && (
-        <div style={{position: 'absolute', left: 540 - 60, top: base - 4 * 138 - 160, width: 120, height: 120, borderRadius: 60, background: A.orange, transform: `scale(${useSpr(t.ding, 8)})`, boxShadow: `0 0 60px ${A.orange}`}}>
+        <div style={{position: 'absolute', left: 540 - 60, top: base - 4 * 138 - 160, width: 120, height: 120, borderRadius: 60, background: A.orange, transform: `scale(${dingS})`, boxShadow: `0 0 60px ${A.orange}`}}>
           <svg width={120} height={120} viewBox="0 0 120 120"><polyline points="32,62 52,82 90,40" fill="none" stroke="#fff" strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={90} strokeDashoffset={90 * (1 - tw(f, t.ding + 4, t.ding + 16))} /></svg>
         </div>
       )}
