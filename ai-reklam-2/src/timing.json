@@ -1,0 +1,12 @@
+{
+  "scenes": [0, 150, 330, 540, 780, 1050, 1290, 1560],
+  "end": 1800,
+  "s1": {"typeStart": 30, "step": 1.6, "text": "Gün batımında sahil, kamera yavaş-yavaş yaxınlaşır", "enter": 118, "click": 128},
+  "s2": {"tileStart": 10, "tileStep": 9, "click": 120, "expand": 125, "land": 148},
+  "s3": {"toggles": [50, 85, 120], "sliderStart": 140, "sliderEnd": 190, "tickEvery": 8},
+  "s4": {"pulses": [20, 60, 100, 140, 180], "aiStart": 200, "aiStep": 3},
+  "s5": {"flips": [40, 90, 140], "dur": 18},
+  "s6": {"popIn": 20, "morphs": [[60, 80], [120, 140]], "chips": [170, 195, 220]},
+  "s7": {"drops": [30, 75, 120, 165], "fall": 12, "ding": 215},
+  "s8": {"typeStart": 20, "step": 2, "text": "Növbəti video sizinki olsun", "btnIn": 90, "press": 130, "release": 136}
+}
