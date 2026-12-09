@@ -1,0 +1,12 @@
+{
+  "scenes": [0, 150, 330, 540, 780, 1050, 1290, 1560],
+  "end": 1800,
+  "r1": {"pop": 6, "lid": 50, "text": 78},
+  "r2": {"rows": [14, 24, 34, 44, 54], "tap": 100, "land": 126},
+  "r3": {"drops": [20, 52, 84, 116, 148, 180], "fall": 10, "ding": 205},
+  "r4": {"bars": [20, 46, 72, 98, 124], "arrow": 150, "hearts": [172, 188, 204]},
+  "r5": {"phones": [20, 70, 120], "taps": [52, 102, 152]},
+  "r6": {"stamps": [40, 90, 140], "sliderStart": 165, "sliderEnd": 215, "tickEvery": 8},
+  "r7": {"drops": [30, 75, 120, 165], "fall": 12, "ding": 215},
+  "r8": {"typeStart": 20, "step": 2, "text": "Restoranınız üçün video yaradaq", "btnIn": 100, "press": 140, "release": 146}
+}
