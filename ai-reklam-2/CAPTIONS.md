@@ -63,3 +63,32 @@ Menyu → ssenari → video → paylaşım. 4 addım, 60 saniyə, sizin burgerin
 Burgerin qatları düşəndə səsi eşitdin? 🎧🍔 Bax bu ASMR-dır, qonşu 😌
 Restoranın üçün belə video istəyirsən? DM-ə yaz 📩
 #restoran #asmr #foodtok #yemek #bakurestoran #aireklam #motiondesign #fyp #viral #azerbaijan
+
+---
+## Video 5: Söhbət formatı, sayt + idarəetmə sistemi + AI video (90 san, musiqisiz)
+
+### Instagram
+Biznesmen: "Şahin, mənə sayt, sistem, AI video niyə lazımdır? Mən əvvəl də işləmişəm" 😅
+Mən: "Otur, çay iç, indi izah edirəm" ☕
+
+🌐 Sayt: gecə 3-də də işləyən satıcın. Sən yatırsan, o sifariş yığır 😴💸
+⚙️ İdarəetmə sistemi: dəftər, Excel, WhatsApp qarışığından xilas ol. Hər şey bir ekranda 📊
+🎬 AI video: çəkiliş komandası yoxdur? Problem deyil, reklam günlərlə yox, saatlarla hazırdır ⚡
+
+Üçü bir zəncirdir: video diqqət çəkir, sayt inandırır, sistem işi idarə edir 🔗
+
+Videoda musiqi yoxdur, çünki sözlər özü danışır (və səni yuxudan oyatmaq istəmirik) 😄
+Hansından başlamaq istəyirsən? Aşağıda yaz, ya da DM-ə gəl 📩
+
+💾 Saxla, biznes sahibi dostuna göndər
+💬 Sənin biznesində ən böyük baş ağrısı hansıdır? Yaz 👇
+
+#biznes #sayt #veb #idarəetməsistemi #aivideo #aireklam #proqramçı #azerbaijan #baku #sahibkarliq #kicikbiznes #avtomatlasdirma #motiondesign #instagramreels
+
+### TikTok
+Biznesmen: "Mənə sayt niyə lazımdır?" 🤨
+Mən: "Çünki müştəri səni Google-da axtarır, tapa bilmirsə, rəqibinə gedir" 😬
+Yazılar yavaş gedir, oxumağa vaxt var, mən də sürətli keçidlərdən qaçdım 😌
+Sayt + sistem + AI video = biznesin üçün 3 yardımçı 🤝
+Hansı çatışmır sənə? Komment yaz 👇
+#biznes #sayt #aivideo #sahibkar #proqramçı #azerbaijan #fyp #biznesideyasi #avtomatlasdirma

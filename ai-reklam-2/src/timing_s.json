@@ -1,0 +1,22 @@
+{
+  "end": 2700,
+  "scenes": [0, 300, 690, 1080, 1470, 1860, 2250, 2550],
+  "bubbles": [
+    [["biz", 30, "Şahin, mənim biznesim var. Amma sayt, sistem, AI video... bunlar mənə niyə lazımdır?"], ["me", 150, "Sakit ol, sadə dillə izah edim. Üç şey var, hər biri sənə müştəri və vaxt qazandırır."]],
+    [["biz", 20, "Mağazam axşam 6-da bağlanır. Sayt nəyi dəyişir?"], ["me", 120, "Sayt heç vaxt yatmır. Gecə 3-də də müştəri menyuya, qiymətə baxır və sifariş verir."]],
+    [["biz", 20, "Müştəri məni haradan tapacaq?"], ["me", 150, "Telefonda axtarır, sayt çıxır, inanır və zəng edir. Saytı olmayan biznes sanki yoxdur."]],
+    [["biz", 20, "Mənim dəftər, Excel və WhatsApp var. Bəs bu nə verir?"], ["me", 130, "Hamısını bir yerə yığır. Satışı, anbarı və müştərini bir ekranda görürsən."]],
+    [["biz", 20, "Sifariş çox olanda qarışmayacam ki?"], ["me", 130, "Sifariş gələndə sistem anbarı özü azaldır, hesabat özü hazırlanır. Sən yalnız qərar verirsən."]],
+    [["biz", 20, "Reklam çəkmək baha və uzundur..."], ["me", 140, "AI ilə eyni fikri daha tez və daha ucuz çıxarırıq. Instagram və TikTok üçün hazır video alırsan."]],
+    [["me", 30, "Video diqqət çəkir, sayt inandırır, sistem işi idarə edir. Üçü bir zəncirdir."], ["biz", 170, "İndi başa düşdüm!"]],
+    []
+  ],
+  "s1": {"icons": [210, 236, 262]},
+  "s2": {"flip": 120, "cards": [200, 250, 300]},
+  "s3": {"typeStart": 60, "step": 3, "text": "yaxınımda barber", "results": [120, 138, 156], "move": 200},
+  "s4": {"chaos": [60, 68, 76, 84], "merge": 150, "dash": [165, 180, 195, 210]},
+  "s5": {"chips": [80, 150, 220], "checks": [115, 185, 255]},
+  "s6": {"typeStart": 60, "step": 3, "text": "Gün batımında kafe", "frame": 130, "bars": [190, 250], "ding": 270},
+  "s7": {"nodes": [80, 130, 180], "center": 230},
+  "s8": {"press": 80, "release": 86}
+}
