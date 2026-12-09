@@ -1,0 +1,10 @@
+{
+  "end": 1800,
+  "scenes": [0, 270, 540, 840, 1140, 1440],
+  "c1": {"ring": 6, "lines": [70, 130]},
+  "c2": {"cubeStart": 20, "cubeStep": 5, "cubeDur": 24, "open": 200, "year": 205, "sub": 250},
+  "c3": {"rise": [30, 90, 150], "labels": [60, 120, 180]},
+  "c4": {"start": 20, "end": 160, "tickEvery": 6, "text": 180},
+  "c5": {"land": 62, "bounces": [78, 90], "ripples": [62, 80, 98], "ding": 112, "text": 150},
+  "c6": {"glow": 30, "lines": [70, 120, 170], "btn": 225, "press": 262, "release": 268}
+}

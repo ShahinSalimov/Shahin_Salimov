@@ -92,3 +92,27 @@ Yazılar yavaş gedir, oxumağa vaxt var, mən də sürətli keçidlərdən qaç
 Sayt + sistem + AI video = biznesin üçün 3 yardımçı 🤝
 Hansı çatışmır sənə? Komment yaz 👇
 #biznes #sayt #aivideo #sahibkar #proqramçı #azerbaijan #fyp #biznesideyasi #avtomatlasdirma
+
+---
+## Video 6: "2027" kinematik 3D çarx (insansız, musiqisiz, 60 san)
+
+### Instagram
+2027-ci ildə bazar eyni qalmayacaq. Sən necə? 👀
+
+Hər biznesin həyatında bir an olur: ya gözləyirsən, ya da dönüşü özün yaradırsan 🔄
+Sayt + idarəetmə sistemi + AI video = üç parça, bir zəncir 🔗
+Müştəri özü gəlir, sən yalnız işinə baxırsan 😎
+
+Videoda nə insan var, nə musiqi. Yalnız material, işıq və səs 🎧
+Səsi aç, 27 kiçik kubun yerinə oturma səsinə qulaq as 🧊
+
+Dönüş nöqtən üçün DM-ə yaz 📩
+💾 Saxla  🔁 Biznes sahibi dostuna göndər  💬 Sənin 2027 planın nədir? 👇
+
+#2027 #biznes #aivideo #aireklam #sayt #idarəetməsistemi #asmr #3d #cgi #motiondesign #sahibkarliq #azerbaijan #baku #dönüşnöqtəsi #instagramreels
+
+### TikTok
+27 kub yerinə oturanda səsi eşitdin? 🧊🎧 (ASMR sevənlər, bura)
+2027-də biznesin üçün 3 şey: sayt, sistem, AI video 🔗
+Qalan hissəsi DM-də 📩 Sən hansı birincini seçərdin? 👇
+#2027 #asmr #oddlysatisfying #3d #cgi #biznes #aivideo #fyp #azerbaijan #viral
