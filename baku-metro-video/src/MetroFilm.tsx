@@ -14,14 +14,14 @@ const list = [
   [S.finale, Finale],
 ] as const;
 
-export const TOTAL_FRAMES = 120 * FPS;
+export const TOTAL_FRAMES = Math.round(S.finale[1] * FPS);
 
 export const MetroFilm: React.FC = () => (
   <AbsoluteFill style={{ background: "#050B18" }}>
     <Background />
     {list.map(([[a, b], Comp], i) => (
-      <Sequence key={i} from={a * FPS} durationInFrames={(b - a) * FPS}>
-        <Scene dur={(b - a) * FPS}>
+      <Sequence key={i} from={Math.round(a * FPS)} durationInFrames={Math.round((b - a) * FPS)}>
+        <Scene dur={Math.round((b - a) * FPS)}>
           <Comp />
         </Scene>
       </Sequence>

@@ -35,12 +35,12 @@ Promise.all(jobs).then(() => continueRender(h)).catch(() => continueRender(h));
 
 // scene boundaries (seconds) - 120 s total
 export const S = {
-  intro: [0, 12],
-  numbers: [12, 30],
-  daily: [30, 48],
-  network: [48, 70],
-  ai: [70, 96],
-  roadmap: [96, 110],
-  finale: [110, 120],
+  intro: [0, 11.6],
+  numbers: [11.6, 26.45],
+  daily: [26.45, 42.4],
+  network: [42.4, 56.0],
+  ai: [56.0, 75.4],
+  roadmap: [75.4, 81.1],
+  finale: [81.1, 92],
 } as const;
 export const FPS = 30;

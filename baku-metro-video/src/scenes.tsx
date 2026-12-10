@@ -175,7 +175,7 @@ const pointAt = (p: number[][], t: number) => {
 export const Network: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const newP = spring({ frame: f - 330, fps, config: { damping: 200 } });
+  const newP = spring({ frame: f - 270, fps, config: { damping: 200 } });
   const count = Math.round(27 + 10 * newP);
   const newSt = [
     [1520, 330, C.red], [1130, 330, C.green], [1260, 200, C.green], [1500, 700, C.purple], [160, 640, C.red],
@@ -212,8 +212,8 @@ export const Network: React.FC = () => {
           </g>
         ))}
         {newSt.map(([x, y, c], i) => {
-          const on = interpolate(f, [330 + i * 8, 350 + i * 8], [0, 1], clamp);
-          const pulse = 1 + 0.35 * Math.sin((f - 330) / 6 + i);
+          const on = interpolate(f, [270 + i * 8, 290 + i * 8], [0, 1], clamp);
+          const pulse = 1 + 0.35 * Math.sin((f - 270) / 6 + i);
           return (
             <g key={i} opacity={on}>
               <circle cx={x as number} cy={y as number} r={30 * pulse} fill={C.gold} opacity={0.15} />
@@ -225,7 +225,7 @@ export const Network: React.FC = () => {
       <div style={{ position: "absolute", right: 110, bottom: 130, textAlign: "right" }}>
         <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 170, color: C.text, lineHeight: 1 }}>{count}</div>
         <div style={{ ...label, fontSize: 34 }}>stansiya</div>
-        <Reveal delay={420} y={20}>
+        <Reveal delay={330} y={20}>
           <div style={{ ...label, fontSize: 24, color: C.gold, marginTop: 14, maxWidth: 520 }}>
             Uzunmüddətli hədəf: 76 stansiya və 119,1 km yeraltı şəbəkə
           </div>
@@ -271,7 +271,7 @@ export const AI: React.FC = () => {
 /* ---------- 6. ROADMAP (14s) ---------- */
 export const Roadmap: React.FC = () => {
   const f = useCurrentFrame();
-  const prog = interpolate(f, [40, 300], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const prog = interpolate(f, [30, 130], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const steps = [
     { m: "0–3 ay", t: "Hazırlıq", d: "Data audit, məqsəd və KPI-lərin təyini", c: C.cyan },
     { m: "3–9 ay", t: "Pilot", d: "Bir xətt və ya bir neçə stansiyada sınaq", c: C.gold },
