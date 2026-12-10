@@ -1,0 +1,13 @@
+{
+  "name": "social-autopilot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Free scheduled auto-posting to one Instagram and one TikTok account",
+  "scripts": {
+    "start": "node src/run.ts",
+    "dry-run": "DRY_RUN=1 node src/run.ts",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "engines": { "node": ">=22.18" }
+}

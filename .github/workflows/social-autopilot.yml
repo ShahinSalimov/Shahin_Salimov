@@ -1,0 +1,44 @@
+name: social-autopilot
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # every 30 minutes (UTC)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print what would be posted"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: social-autopilot
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run queue
+        working-directory: social-autopilot
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+          TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY || 'SELF_ONLY' }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: node src/run.ts
+      - name: Save queue state
+        if: always()
+        run: |
+          git config user.name "social-autopilot"
+          git config user.email "social-autopilot@users.noreply.github.com"
+          git add social-autopilot/queue.json
+          git diff --cached --quiet || (git commit -m "chore(autopilot): update queue state" && git pull --rebase && git push)

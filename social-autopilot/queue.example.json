@@ -1,0 +1,20 @@
+[
+  {
+    "id": "reklam-001-ig",
+    "platform": "instagram",
+    "videoUrl": "https://example.com/videos/reklam-001.mp4",
+    "caption": "Yeni AI reklam videosu. #aivideo #reklam #realistic",
+    "scheduledAt": "2026-12-12T19:00:00+04:00",
+    "status": "pending",
+    "attempts": 0
+  },
+  {
+    "id": "reklam-001-tt",
+    "platform": "tiktok",
+    "videoUrl": "https://example.com/videos/reklam-001.mp4",
+    "caption": "AI ile hazirlanan reklam #aivideo #fyp",
+    "scheduledAt": "2026-12-12T20:00:00+04:00",
+    "status": "pending",
+    "attempts": 0
+  }
+]
