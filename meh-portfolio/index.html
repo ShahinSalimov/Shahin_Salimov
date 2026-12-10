@@ -1,0 +1,174 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:PF;src:url(fonts/PF900.ttf);font-weight:900}
+@font-face{font-family:PF;src:url(fonts/PF700.ttf);font-weight:700}
+@font-face{font-family:MS;src:url(fonts/Montserrat-500.ttf);font-weight:500}
+@font-face{font-family:MS;src:url(fonts/M700.ttf);font-weight:700}
+@font-face{font-family:MS;src:url(fonts/Montserrat-800.ttf);font-weight:800}
+html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas><script>
+// MEH-İnşaat — real obyekt: tikinti → dam → açar təhvil (9:16)
+const W=1080,H=1920,CX=540,c=document.getElementById('c');const x=c.getContext('2d');
+const DUR=26, NAVY='#0B1026', GOLD='#C9A45C', GOLDL='#F3DC9A', CREAM='#F6EEDD';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lin=(t,a,b)=>cl((t-a)/(b-a));
+const eo=t=>1-Math.pow(1-t,3), eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const eback=(t,s=1.7)=>t<=0?0:t>=1?1:1+(s+1)*Math.pow(t-1,3)+s*Math.pow(t-1,2);
+const hash=(i,k)=>{const s=Math.sin(i*127.1+k*311.7)*43758.5453;return s-Math.floor(s)};
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+let IMG={},CLIP=[];
+const S1=[3.0,9.2], S2=[9.2,15.0], S3=[15.0,21.2], END=21.2;
+
+function goldGrad(x0,y0,x1,y1){const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#9C7432');g.addColorStop(.35,'#F6E2A4');g.addColorStop(.55,'#D7B465');g.addColorStop(.8,'#F1D68E');g.addColorStop(1,'#A47B36');return g}
+function text(s,X,Y,{font='800 60px MS',fill=CREAM,a=1,align='center',blur=0,ls=0,shadow=14}={}){
+  if(a<=0)return;x.save();x.globalAlpha*=a;x.font=font;x.textAlign=align;x.letterSpacing=ls+'px';
+  if(blur>.3)x.filter=`blur(${blur}px)`;if(shadow){x.shadowColor='rgba(0,0,0,0.55)';x.shadowBlur=shadow;x.shadowOffsetY=3}
+  x.fillStyle=fill;x.fillText(s,X,Y);x.restore()}
+function measure(s,font,ls=0){x.save();x.font=font;x.letterSpacing=ls+'px';const m=x.measureText(s).width;x.restore();return m}
+function rrect(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
+
+// ---------- clouds: procedural soft layer, masked to the sky ----------
+const CLOUD=document.createElement('canvas');CLOUD.width=2400;CLOUD.height=900;
+(function(){const g=CLOUD.getContext('2d');for(let i=0;i<160;i++){const px=hash(i,1)*2400,py=80+hash(i,2)*520,r=60+hash(i,3)*170;
+  const rg=g.createRadialGradient(px,py,0,px,py,r);rg.addColorStop(0,`rgba(255,255,255,${.10+hash(i,4)*.12})`);rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(px-r,py-r,2*r,2*r)}})();
+const TMP=document.createElement('canvas');
+function photo(img,mask,t,t0,{z0=1.0,z1=1.1,dx=0,dy=0,cloud=.8,cloudTint=null,clip=null,fg=null,fgz=.06}={}){
+  // full-bleed blurred backdrop
+  const bs=Math.max(W/img.width,H/img.height)*1.15;
+  x.save();x.filter='blur(34px) brightness(0.55)';x.drawImage(img,CX-img.width*bs/2,960-img.height*bs/2,img.width*bs,img.height*bs);x.restore();
+  // foreground photo: fit width, Ken Burns
+  const k=eio(lin(t,t0,t0+7)), z=z0+(z1-z0)*k, fw=W*z, fh=img.height*W/img.width*z;
+  const fx=CX-fw/2+dx*k, fy=960-fh/2+dy*k;
+  TMP.width=W;TMP.height=H;const g=TMP.getContext('2d');
+  g.drawImage(clip||img,fx,fy,fw,fh);
+  if(mask&&cloud>0){const off=(t*22)%1200;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cg=cv.getContext('2d');
+    cg.drawImage(mask,fx,fy,fw,fh);cg.globalCompositeOperation='source-in';cg.globalAlpha=cloud;
+    cg.drawImage(CLOUD,-off,fy-40,2400,fh*.55);cg.drawImage(CLOUD,2400-off,fy-40,2400,fh*.55);
+    if(cloudTint){cg.globalCompositeOperation='source-atop';cg.globalAlpha=.4;cg.fillStyle=cloudTint;cg.fillRect(0,0,W,H)}
+    g.drawImage(cv,0,0)}
+  if(fg){ // foreground layer moves faster: 2.5D parallax
+    const zf=1+fgz*k, fv=document.createElement('canvas');fv.width=W;fv.height=H;const fgc=fv.getContext('2d');
+    const gw=fw*zf,gh=fh*zf,gx=fx-(gw-fw)*.35-dx*k*.6,gy=fy-(gh-fh)*.9;
+    fgc.drawImage(fg,gx,gy,gw,gh);fgc.globalCompositeOperation='source-in';fgc.drawImage(clip||img,gx,gy,gw,gh);g.drawImage(fv,0,0)}
+  // soft fade top/bottom edges of the photo into the backdrop
+  g.globalCompositeOperation='destination-in';const m=g.createLinearGradient(0,fy,0,fy+fh);
+  m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(.07,'rgba(0,0,0,1)');m.addColorStop(.93,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=m;g.fillRect(0,0,W,H);
+  x.drawImage(TMP,0,0);
+  return {fx,fy,fw,fh};
+}
+function dust(t,n=40,a=.5){for(let i=0;i<n;i++){const px=(hash(i,1)*W+t*(8+hash(i,5)*16))%W,py=(hash(i,2)*H-t*(10+hash(i,3)*25)+H*3)%H;
+  const r=1+hash(i,4)*2.6;x.fillStyle=`rgba(255,240,205,${a*(.3+.7*Math.sin(t*1.5+i)**2)})`;x.beginPath();x.arc(px,py,r,0,7);x.fill()}}
+function flare(t,X,Y,a){if(a<=0)return;x.save();x.globalCompositeOperation='screen';
+  const g=x.createRadialGradient(X,Y,0,X,Y,520);g.addColorStop(0,`rgba(255,236,190,${.55*a})`);g.addColorStop(.3,`rgba(255,200,120,${.18*a})`);g.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  [[.35,40,.12],[.6,24,.15],[.85,70,.07]].forEach(([k,r,al])=>{const px=X+(CX-X)*2*k,py=Y+(960-Y)*2*k;const gg=x.createRadialGradient(px,py,0,px,py,r);gg.addColorStop(0,`rgba(255,220,160,${al*a})`);gg.addColorStop(1,'rgba(255,220,160,0)');x.fillStyle=gg;x.fillRect(px-r,py-r,2*r,2*r)});
+  x.restore()}
+function grade(a=.35){const v=x.createLinearGradient(0,0,0,H);v.addColorStop(0,`rgba(5,8,20,${a+.25})`);v.addColorStop(.2,'rgba(5,8,20,0)');v.addColorStop(.72,'rgba(5,8,20,0)');v.addColorStop(1,`rgba(5,8,20,${a+.4})`);x.fillStyle=v;x.fillRect(0,0,W,H)}
+
+// ---------- stage caption ----------
+function caption(t,t0,t1,num,title,sub){
+  const a=eo(lin(t,t0+.35,t0+.9))*(1-lin(t,t1-.4,t1));if(a<=0)return;
+  // top: logo chip
+  if(IMG.logo){x.save();x.globalAlpha=a;x.drawImage(IMG.logo,60,92,74,74);x.restore()}
+  text('MEH-İNŞAAT',150,142,{font:'800 34px MS',align:'left',fill:GOLDL,a,ls:3});
+  // bottom block
+  const y0=1555,sl=(1-a)*40;
+  text(num,70-sl,y0,{font:'900 120px PF',align:'left',fill:goldGrad(70,y0-100,220,y0),a});
+  const ta=eo(lin(t,t0+.55,t0+1.1))*(1-lin(t,t1-.4,t1));
+  text(title,240,y0-40,{font:'800 66px MS',align:'left',fill:'#FFFFFF',a:ta,ls:2});
+  const w=420*eo(lin(t,t0+.7,t0+1.3));x.save();x.globalAlpha=ta;x.fillStyle=GOLD;x.fillRect(242,y0-14,w,5);x.restore();
+  const sa=eo(lin(t,t0+.85,t0+1.4))*(1-lin(t,t1-.4,t1));
+  text(sub,242,y0+44,{font:'500 38px MS',align:'left',fill:CREAM,a:sa});
+}
+// 3-step progress: Tikinti — Dam — Açar təhvil
+function steps(t){
+  const a=eo(lin(t,S1[0]+.5,S1[0]+1))*(1-lin(t,END-.3,END+.2));if(a<=0)return;
+  const lab=['Tikinti','Dam','Açar təhvil'],xs=[200,540,880],y=1760;
+  const prog=t<S2[0]?0:t<S3[0]?1:2;
+  const fill=(t<S2[0]?0:t<S3[0]?eo(lin(t,S2[0],S2[0]+.6))*.5:.5+eo(lin(t,S3[0],S3[0]+.6))*.5);
+  x.save();x.globalAlpha=a;x.fillStyle='rgba(255,255,255,0.25)';x.fillRect(200,y-2,680,4);x.fillStyle=GOLD;x.fillRect(200,y-2,680*fill,4);
+  xs.forEach((X,i)=>{const on=i<=prog;x.beginPath();x.arc(X,y,on?14:10,0,7);x.fillStyle=on?GOLDL:'rgba(255,255,255,0.4)';x.fill();
+    if(on){x.strokeStyle='rgba(243,220,154,0.5)';x.lineWidth=2;x.beginPath();x.arc(X,y,22+3*Math.sin(t*4),0,7);x.stroke()}});
+  x.restore();
+  xs.forEach((X,i)=>text(lab[i],X,y+58,{font:(i<=prog?'800':'500')+' 28px MS',fill:i<=prog?GOLDL:'rgba(255,255,255,0.6)',a}));
+}
+
+// ---------- intro: the finished house drawn as gold lines ----------
+const HOUSE=[ // traced from photo 3 silhouette (normalized -1..1)
+ [[-.95,.45],[.95,.45]],[[-.95,.45],[-.95,-.05],[.75,-.05],[.75,.45]],
+ [[-1,-.05],[-.78,-.42],[-.42,-.42],[-.25,-.05]],[[-.32,-.05],[-.2,-.48],[.05,-.48],[.17,-.05]],[[.12,-.05],[.3,-.42],[.66,-.42],[.85,-.05]],
+ [[-.86,.05],[-.62,.05],[-.62,.3],[-.86,.3],[-.86,.05]],[[-.12,.1],[.02,.1],[.02,.45]],[[-.12,.1],[-.12,.45]],[[.28,.05],[.56,.05],[.56,.32],[.28,.32],[.28,.05]],
+ [[-.2,.45],[-.25,.55],[.12,.55],[.08,.45]]];
+function strokePaths(paths,cx,cy,S,p,col,lw){x.save();x.translate(cx,cy);x.strokeStyle=col;x.lineWidth=lw;x.lineCap='round';x.lineJoin='round';
+  paths.forEach((pts,i)=>{const pp=cl(p*1.5-i*.5/paths.length);if(pp<=0)return;let L=0;for(let j=1;j<pts.length;j++)L+=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1])*S;
+    x.setLineDash([L*eo(pp),L+10]);x.beginPath();pts.forEach((q,j)=>j?x.lineTo(q[0]*S,q[1]*S):x.moveTo(q[0]*S,q[1]*S));x.stroke()});x.restore()}
+function intro(t){
+  const g=x.createRadialGradient(CX,900,50,CX,960,1300);g.addColorStop(0,'#1A2350');g.addColorStop(1,'#05081A');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const st=80;x.strokeStyle='rgba(201,164,92,0.08)';x.lineWidth=1;for(let i=0;i<W;i+=st){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let i=0;i<H;i+=st){x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke()}
+  dust(t,30,.4);
+  strokePaths(HOUSE,CX,930,430,lin(t,.2,2.0),GOLDL,4);
+  if(IMG.logo){const p=eback(lin(t,.3,.8));x.save();x.globalAlpha=cl(p);x.shadowColor='rgba(201,164,92,.6)';x.shadowBlur=30;const R=70*p;x.drawImage(IMG.logo,CX-R,300-R,2*R,2*R);x.restore()}
+  const a=eo(lin(t,.7,1.3)),b=eo(lin(t,1.0,1.6));
+  text('Təməldən',CX,560+(1-a)*30,{font:'900 104px PF',fill:goldGrad(250,470,830,560),a,blur:(1-a)*10});
+  text('açara qədər',CX,670+(1-b)*30,{font:'900 104px PF',fill:goldGrad(230,580,850,670),a:b,blur:(1-b)*10});
+  const c2=eo(lin(t,1.6,2.1));text('REAL OBYEKT  ·  REAL NƏTİCƏ',CX,1330,{font:'700 32px MS',fill:CREAM,a:c2,ls:5});
+}
+
+function scene1(t){
+  const img=IMG.p1; let clip=null;
+  if(CLIP.length){const f=Math.min(CLIP.length-1,Math.floor((t-S1[0])*CLIP_FPS));clip=CLIP[Math.max(0,f)]}
+  photo(img,IMG.m1,t,S1[0],{z0:1.0,z1:1.1,dx:-40,dy:-10,cloud:.9,clip,fg:IMG.f1,fgz:.09});
+  dust(t,45,.55);flare(t,60,330,.9*lin(t,S1[0],S1[0]+1.2));grade();
+  caption(t,S1[0],S1[1],'01','TİKİNTİ','Hörgü, karkas və dam konstruksiyası');
+}
+function scene2(t){
+  photo(IMG.p2,IMG.m2,t,S2[0],{z0:1.12,z1:1.0,dx:0,dy:10,cloud:1,cloudTint:'#8A93A3'});
+  grade();caption(t,S2[0],S2[1],'02','DAM ÖRTÜYÜ','Kirəmit örtük və novlar');
+}
+function scene3(t,{cap=true}={}){
+  const r=photo(IMG.p3,IMG.m3,t,S3[0],{z0:1.22,z1:1.36,dx:20,dy:-10,cloud:.8});
+  // sun glint sweeping across the facade
+  const sp=lin(t,S3[0]+1.2,S3[0]+3.2);if(sp>0&&sp<1){x.save();x.beginPath();x.rect(r.fx,r.fy,r.fw,r.fh);x.clip();x.globalCompositeOperation='screen';
+    const sx=r.fx-300+sp*(r.fw+600),g=x.createLinearGradient(sx-160,0,sx+160,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,250,235,0.35)');g.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=g;x.translate(sx,960);x.rotate(.25);x.translate(-sx,-960);x.fillRect(sx-200,0,400,H);x.restore()}
+  flare(t,980,520,.7);grade();
+  if(cap)caption(t,S3[0],S3[1],'03','AÇAR TƏHVİL','Hazır ev, sahibinə təhvil');
+}
+function endcard(t){
+  scene3(t,{cap:false});
+  const a=eo(lin(t,END,END+.7));x.fillStyle=`rgba(5,8,26,${.72*a})`;x.fillRect(0,0,W,H);
+  if(IMG.logo){const p=eback(lin(t,END+.3,END+.9));x.save();x.globalAlpha=cl(p);x.shadowColor='rgba(201,164,92,.7)';x.shadowBlur=40;const R=110*p;x.drawImage(IMG.logo,CX-R,560-R,2*R,2*R);x.restore()}
+  const b=eo(lin(t,END+.6,END+1.2)),c2=eo(lin(t,END+.9,END+1.5)),d=eback(lin(t,END+1.3,END+1.9),1.4);
+  text('MEH-İNŞAAT MMC',CX,780+(1-b)*20,{font:'800 66px MS',fill:goldGrad(240,720,840,780),a:b,ls:2});
+  text('Təməldən açara qədər',CX,880+(1-c2)*20,{font:'700 62px PF',fill:CREAM,a:c2});
+  text('bütün işlər bir ünvanda',CX,950+(1-c2)*20,{font:'700 62px PF',fill:CREAM,a:c2});
+  {const items=['Tikinti','Dam örtüyü','Təmir','Açar təhvil'],f='700 30px MS',gap=16,ws=items.map(s=>measure(s,f)+46),tot=ws.reduce((a,b)=>a+b)+gap*3;let X=CX-tot/2;
+  items.forEach((s,i)=>{const q=eback(lin(t,END+1.2+i*.12,END+1.7+i*.12),1.5),w=ws[i];
+    if(q>0){x.save();x.translate(X+w/2,1080);x.scale(q,q);rrect(-w/2,-30,w,60,30);x.strokeStyle=GOLD;x.lineWidth=2;x.fillStyle='rgba(11,16,38,0.6)';x.fill();x.stroke();x.restore();
+    text(s,X+w/2,1091,{font:f,fill:GOLDL,a:cl(q),shadow:0})}X+=w+gap})}
+  if(d>0){const s='+994 70 711 22 54',f='800 54px MS',w=measure(s,f)+120;x.save();x.translate(CX,1290);x.scale(d,d);rrect(-w/2,-50,w,100,50);x.fillStyle=goldGrad(-w/2,0,w/2,0);x.fill();x.restore();
+    text(s,CX,1309,{font:f,fill:NAVY,a:cl(d),shadow:0})}
+  const e=eo(lin(t,END+2.0,END+2.6));text('Zəng edin və ya WhatsApp-a yazın',CX,1420,{font:'500 34px MS',fill:CREAM,a:e});
+}
+
+function render(t){
+  x.clearRect(0,0,W,H);
+  if(t<S1[0]+.6)intro(t);
+  // crossfades with zoom-through
+  const xf=(t0,draw,len=.6)=>{const a=lin(t,t0,t0+len);if(a<=0)return;x.save();x.globalAlpha=a;draw(t);x.restore()};
+  if(t>=S1[0]&&t<S2[0]+.6)xf(S1[0],scene1);
+  if(t>=S2[0]&&t<S3[0]+.8)xf(S2[0],scene2);
+  // before→after: gold wipe from dam to hazır ev
+  if(t>=S3[0]&&t<END+.1){const p=eio(lin(t,S3[0],S3[0]+.9));x.save();x.beginPath();x.rect(0,0,W*p,H);x.clip();scene3(t);x.restore();
+    if(p>0&&p<1){x.fillStyle=goldGrad(W*p-6,0,W*p+6,0);x.fillRect(W*p-4,0,8,H);x.save();x.shadowColor=GOLDL;x.shadowBlur=40;x.fillRect(W*p-2,0,4,H);x.restore()}}
+  if(t>=END)endcard(t);
+  steps(t);
+  // light leak flashes on cuts
+  [S1[0],S2[0]].forEach(ts=>{const k=Math.exp(-Math.abs(t-ts-.15)*7);if(k>.02){x.save();x.globalCompositeOperation='screen';const g=x.createRadialGradient(W,0,0,W,0,1400);g.addColorStop(0,`rgba(255,210,140,${.6*k})`);g.addColorStop(1,'rgba(255,210,140,0)');x.fillStyle=g;x.fillRect(0,0,W,H);x.restore()}});
+  const fi=1-lin(t,0,.4),fo=lin(t,DUR-.6,DUR);const f=Math.max(fi,fo);if(f>0){x.fillStyle=`rgba(0,0,0,${f})`;x.fillRect(0,0,W,H)}
+}
+let CLIP_FPS=24;
+window.ready=(async()=>{
+  await Promise.all(['900 50px PF','700 50px PF','800 50px MS','700 50px MS','500 50px MS'].map(f=>document.fonts.load(f)));
+  const p1=await load('src/1_edit.jpg');
+  IMG={p1:p1||await load('src/1_tikinti.jpg'),p2:await load('src/2_dam.jpg'),p3:await load('src/3_hazir.jpg'),m1:await load('sky1.png'),f1:await load('fg1.png'),m2:await load('sky2.png'),m3:await load('sky3.png'),logo:await load('logo.png')};
+  try{const info=await (await fetch('clip/info.json')).json();CLIP_FPS=info.fps;CLIP=await Promise.all(Array.from({length:info.n},(_,i)=>load(`clip/f_${String(i+1).padStart(4,'0')}.jpg`)));}catch(e){}
+})();
+</script></body></html>
