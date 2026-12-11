@@ -86,7 +86,7 @@ def words(t0, n, g=0.5):
     for i in range(n): A(t0 + i * 4 / 30, tick(2300 + 140 * (i % 3)), g)
 
 # S1
-A(0.15, sizzle(2.4), 0.8); A(0.33, pop(760), 0.8); words(0.13, 2); words(1.2, 6)
+A(0.15, sizzle(2.4), 0.8); A(0.33, pop(760), 0.8); words(0.13, 2); words(1.53, 7)
 A(1.83, swish(0.4), 0.8); A(2.83, pop(1100), 0.9); A(2.85, sparkle(5), 0.6)
 # S2
 words(4.07, 4)

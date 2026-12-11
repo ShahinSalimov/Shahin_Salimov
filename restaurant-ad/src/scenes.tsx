@@ -39,7 +39,7 @@ export const S1: React.FC = () => {
     <AbsoluteFill>
       <Backdrop a="#FFE27A" b="#FFA94D" />
       <div style={{...abs(60, 190, 960)}}>
-        <Words parts={[['Restoranınız ', C.ink], ['əladır.', C.tomato]]} size={116} delay={4} />
+        <Words parts={[['Restoranınız ', C.ink], ['möhtəşəmdir.', C.tomato]]} size={116} delay={4} />
       </div>
       <Pop delay={10} from={0.3} rot={-30} style={abs(310, 640, 460, 460)}>
         <div style={{transform: `rotate(${f * 0.9}deg) translateY(${Math.sin(f * 0.1) * 12}px)`, filter: 'drop-shadow(0 30px 30px rgba(43,27,23,0.28))'}}>
@@ -68,7 +68,7 @@ export const S1: React.FC = () => {
         <div style={{...txt(150, 800, C.tomato), textShadow: '0 8px 0 rgba(255,255,255,0.8)'}}>?</div>
       </Pop>
       <div style={{...abs(60, 1400, 960)}}>
-        <Words parts={[['Bəs müştərilər sizi necə ', C.ink], ['tapır?', C.tomato]]} size={86} delay={36} />
+        <Words parts={[['Bəs müştərilər sizi necə tapa ', C.ink], ['bilir?', C.tomato]]} size={86} delay={46} />
       </div>
     </AbsoluteFill>
   );
