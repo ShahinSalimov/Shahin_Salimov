@@ -1,0 +1,236 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:PF;src:url(fonts/PF900.ttf);font-weight:900}
+@font-face{font-family:PF;src:url(fonts/PF700.ttf);font-weight:700}
+@font-face{font-family:MS;src:url(fonts/Montserrat-500.ttf);font-weight:500}
+@font-face{font-family:MS;src:url(fonts/M700.ttf);font-weight:700}
+@font-face{font-family:MS;src:url(fonts/Montserrat-800.ttf);font-weight:800}
+html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas><script>
+// MEH-İnşaat — Yeni il kampaniyası: 2 mərtəbəli villa (9:16, 20 s, musiqisiz) — fil dişi + qara + qızılı
+const W=1080,H=1920,CX=540,c=document.getElementById('c');const x=c.getContext('2d');
+const DUR=20, INK='#17171D', GOLD='#B8913F', GOLDD='#8C6A26', GOLDL='#F3DC9A', IVORY='#FBF6EC';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lin=(t,a,b)=>cl((t-a)/(b-a));
+const eo=t=>1-Math.pow(1-t,3), eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const eback=(t,s=1.7)=>t<=0?0:t>=1?1:1+(s+1)*Math.pow(t-1,3)+s*Math.pow(t-1,2);
+const hash=(i,k)=>{const s=Math.sin(i*127.1+k*311.7)*43758.5453;return s-Math.floor(s)};
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+let IMG={};
+function goldGrad(x0,y0,x1,y1){const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#9C7432');g.addColorStop(.35,'#F6E2A4');g.addColorStop(.55,'#D7B465');g.addColorStop(.8,'#F1D68E');g.addColorStop(1,'#A47B36');return g}
+function deepGold(x0,y0,x1,y1){const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#7A5A1E');g.addColorStop(.45,'#B8913F');g.addColorStop(.6,'#D9B468');g.addColorStop(1,'#7A5A1E');return g}
+function text(s,X,Y,{font='800 40px MS',fill=INK,a=1,align='center',blur=0,ls=0,shadow=0,sc='rgba(0,0,0,0.25)'}={}){
+  if(a<=0)return;x.save();x.globalAlpha*=a;x.font=font;x.textAlign=align;x.letterSpacing=ls+'px';
+  if(blur>.3)x.filter=`blur(${blur}px)`;if(shadow){x.shadowColor=sc;x.shadowBlur=shadow;x.shadowOffsetY=shadow/4}
+  x.fillStyle=fill;x.fillText(s,X,Y);x.restore()}
+function measure(s,font,ls=0){x.save();x.font=font;x.letterSpacing=ls+'px';const m=x.measureText(s).width;x.restore();return m}
+function rrect(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
+function flake(px,py,r,rot){x.save();x.translate(px,py);x.rotate(rot);x.beginPath();for(let k=0;k<6;k++){x.moveTo(0,0);x.lineTo(0,-r);x.moveTo(0,-r*.55);x.lineTo(r*.22,-r*.75);x.moveTo(0,-r*.55);x.lineTo(-r*.22,-r*.75);x.rotate(Math.PI/3)}x.stroke();x.restore()}
+
+// ---------- background: ivory, thin art-deco frame, gold snow ----------
+function background(t){
+  const g=x.createRadialGradient(CX,760,80,CX,900,1300);g.addColorStop(0,'#FFFDF7');g.addColorStop(.55,'#F6EEDD');g.addColorStop(1,'#E6D7BA');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  // diagonal soft lines (marble-ish texture)
+  x.save();x.globalAlpha=.06;x.strokeStyle=GOLDD;x.lineWidth=1;for(let i=-20;i<40;i++){x.beginPath();x.moveTo(i*60,0);x.lineTo(i*60-900,H);x.stroke()}x.restore();
+  // frame
+  const fp=eo(lin(t,.1,1.2));if(fp>0){x.save();x.globalAlpha=fp;x.strokeStyle=GOLD;x.lineWidth=2;rrect(16,16,W-32,H-32,10);x.stroke();x.lineWidth=1;rrect(24,24,W-48,H-48,6);x.stroke();
+    [[24,24],[W-24,24],[24,H-24],[W-24,H-24]].forEach(([u,v])=>{x.save();x.translate(u,v);x.rotate(Math.PI/4);x.fillStyle=GOLD;x.fillRect(-6,-6,12,12);x.restore()});x.restore()}
+  // snow: gold glitter + snowflakes
+  const sa=lin(t,0,1.2);
+  for(let i=0;i<70;i++){const sp=22+hash(i,3)*40,px=hash(i,1)*W+Math.sin(t*.7+i)*18,py=(hash(i,2)*H+t*sp)%H;
+    x.fillStyle=`rgba(184,145,63,${(.18+.3*Math.sin(t*2+i*1.7)**2)*sa})`;x.beginPath();x.arc(px,py,1+hash(i,4)*2.6,0,7);x.fill()}
+  x.save();x.lineWidth=1.6;x.lineCap='round';
+  for(let i=0;i<14;i++){const sp=30+hash(i,8)*30,px=hash(i,6)*W+Math.sin(t*.5+i*2)*26,py=(hash(i,7)*H+t*sp)%(H+60)-30;
+    x.strokeStyle=`rgba(184,145,63,${.35*sa})`;flake(px,py,8+hash(i,9)*10,t*.4+i)}x.restore();
+}
+
+// ---------- top bar + hanging baubles ----------
+function topbar(t){
+  const p=eback(lin(t,.2,.8));if(p<=0)return;
+  if(IMG.logo){x.save();x.globalAlpha=cl(p);x.drawImage(IMG.logo,48,46,78,78);x.restore()}
+  text('MEH-İNŞAAT',140,98,{font:'800 32px MS',align:'left',fill:INK,a:cl(p),ls:2});
+  text('Tikinti · Təmir · Layihə',141,124,{font:'500 18px MS',align:'left',fill:GOLDD,a:cl(p),ls:1});
+  const s='YENİ İL KAMPANİYASI',f='800 24px MS',w=measure(s,f,3)+48;x.save();x.translate(W-48-w/2,86);x.scale(p,p);rrect(-w/2,-27,w,54,27);x.fillStyle=INK;x.fill();x.strokeStyle=GOLD;x.lineWidth=2;x.stroke();x.restore();
+  text(s,W-48-w/2,95,{font:f,fill:goldGrad(W-48-w,70,W-48,100),a:cl(p),ls:3});
+  // baubles hanging from the top edge, between brand and pill
+  [[455,46,20],[515,74,16],[572,38,12]].forEach(([bx,len,r],i)=>{const q=eback(lin(t,.6+i*.15,1.4+i*.15),1.3);if(q<=0)return;
+    const sw=Math.sin(t*1.8+i*1.4)*.07;x.save();x.translate(bx,16);x.rotate(sw);const L=len*q;
+    x.strokeStyle='rgba(140,106,38,0.8)';x.lineWidth=1.5;x.beginPath();x.moveTo(0,0);x.lineTo(0,L);x.stroke();
+    x.fillStyle=GOLDD;x.fillRect(-4,L-2,8,6);
+    const gg=x.createRadialGradient(-r*.35,L+r-r*.35,r*.1,0,L+r,r);gg.addColorStop(0,'#FFF4CF');gg.addColorStop(.45,i==1?'#2A2A33':'#D2A955');gg.addColorStop(1,i==1?'#0B0B10':'#6E4A14');
+    x.fillStyle=gg;x.beginPath();x.arc(0,L+r+2,r,0,7);x.fill();x.restore()});
+}
+
+// ---------- headline ----------
+function headline(t){
+  const s1='Yeni il — ',s2='yeni ünvan!',f='900 82px PF',w1=measure(s1,f),w2=measure(s2,f),tw=w1+w2,y=232;let xx=CX-tw/2;
+  [...(s1+s2)].forEach((ch,i)=>{const q=eo(lin(t,.5+i*.035,.5+i*.035+.5)),cw=measure(ch,f);
+    if(q>0)text(ch,xx,y+(1-q)*40,{font:f,align:'left',fill:i<s1.length?INK:deepGold(CX-tw/2+w1,y-70,CX+tw/2,y),a:q,blur:(1-q)*8});xx+=cw});
+  const a=eo(lin(t,1.3,1.9));text('2 mərtəbəli fərdi ev  ·  layihədən açar təhvilə',CX,286,{font:'500 28px MS',fill:'rgba(23,23,29,0.75)',a,ls:1});
+}
+
+// ---------- hero: blueprint → pen scan → floor-by-floor build → colour + lights ----------
+const HX=244,HY=318,HW=790,HH=708;
+const S=1.0734, sy=v=>(v-8)*S; // source row -> hero row
+const BANDS=[ // [top,bottom in hero px, label, level, start]
+  [sy(598),HH,'Təməl','-0.60',2.9],
+  [sy(385),sy(598),'1-ci mərtəbə','±0.00',3.5],
+  [sy(152),sy(385),'2-ci mərtəbə','+3.30',4.1],
+  [0,sy(152),'Dam örtüyü','+6.60',4.7]];
+const COL=[5.4,6.2];
+function tilesBand(t,b,i){ // returns nothing; draws band of photo as popping tiles
+  const [y0,y1,,,ts]=b,T=22,cols=Math.ceil(HW/T),rows=Math.ceil((y1-y0)/T);
+  for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const d=hash(r*97+k+i*1000,5)*.55+(rows-r)/rows*.25,q=eo(lin(t,ts+d,ts+d+.25));if(q<=0)continue;
+    const ty=y0+r*T,th=Math.min(T,y1-ty),s=q;x.save();x.globalAlpha=cl(q*1.3);
+    x.translate(HX+k*T+T/2,HY+ty+th/2);x.scale(s,s);x.drawImage(IMG.ev,k*T,ty,T,th,-T/2,-th/2,T,th);x.restore()}
+}
+function hero(t){
+  const fa=eo(lin(t,.3,1));if(fa<=0)return;
+  const kb=1+0.05*eio(lin(t,6,DUR)), ox=HX+HW/2, oy=HY+HH*.6;
+  // drop shadow + card
+  x.save();x.globalAlpha=fa;x.shadowColor='rgba(60,40,10,0.35)';x.shadowBlur=40;x.shadowOffsetY=16;rrect(HX,HY,HW,HH,26);x.fillStyle='#15161C';x.fill();x.restore();
+  x.save();rrect(HX,HY,HW,HH,26);x.clip();x.globalAlpha=fa;
+  x.fillStyle='#15161C';x.fillRect(HX,HY,HW,HH);
+  x.strokeStyle='rgba(201,164,92,0.10)';x.lineWidth=1;for(let i=HX;i<HX+HW;i+=44){x.beginPath();x.moveTo(i,HY);x.lineTo(i,HY+HH);x.stroke()}for(let j=HY;j<HY+HH;j+=44){x.beginPath();x.moveTo(HX,j);x.lineTo(HX+HW,j);x.stroke()}
+  x.translate(ox,oy);x.scale(kb,kb);x.translate(-ox,-oy);
+  // 1) architect's pen scan, left → right
+  const ep=eio(lin(t,.9,3.0)),fadeE=1-lin(t,COL[0],COL[1]);
+  if(ep>0&&fadeE>0){const sx=HX-20+(HW+40)*ep;x.save();x.beginPath();x.rect(HX,HY,sx-HX,HH);x.clip();x.globalAlpha=fadeE*fa;x.shadowColor='rgba(243,220,154,0.7)';x.shadowBlur=5;x.drawImage(IMG.edges,HX,HY);x.restore();
+    if(ep<1){x.save();const g=x.createLinearGradient(sx-60,0,sx+6,0);g.addColorStop(0,'rgba(243,220,154,0)');g.addColorStop(1,'rgba(243,220,154,0.5)');x.fillStyle=g;x.fillRect(sx-60,HY,66,HH);
+      x.fillStyle='#FFF3C8';x.fillRect(sx-1.5,HY,3,HH);x.restore()}}
+  // 2) raw build floor by floor (grey) → 3) colour
+  const cp=lin(t,COL[0],COL[1]);
+  if(t>BANDS[0][4]){x.save();x.filter=cp<1?`grayscale(${1-cp}) sepia(${.3*(1-cp)}) brightness(${.78+.22*cp})`:'none';
+    if(t>COL[0]){x.drawImage(IMG.ev,HX,HY)}else BANDS.forEach((b,i)=>tilesBand(t,b,i));x.restore();
+    // gold line art stays on top of the raw stage
+    if(fadeE>0){x.save();x.globalAlpha=.55*fadeE;x.drawImage(IMG.edges,HX,HY);x.restore()}}
+  // lights on
+  const lp=lin(t,COL[0]+.4,COL[1]+.6);
+  if(lp>0&&IMG.glow){x.save();x.globalCompositeOperation='screen';x.globalAlpha=.85*(.25+.75*Math.sin(Math.min(lp,1)*Math.PI/2))*(.85+.15*Math.sin(t*3));x.drawImage(IMG.glow,HX,HY);x.restore()}
+  x.restore();
+  // active band highlight + level marks in the left margin
+  BANDS.forEach((b,i)=>{const [y0,y1,lab,lev,ts]=b,a=eo(lin(t,ts,ts+.4)),done=lin(t,COL[1]+.2,COL[1]+.8);if(a<=0)return;
+    const yl=HY+y1; // level line at the bottom of the band (floor level)
+    const yy=i==0?HY+y0:yl, ym=HY+(y0+y1)/2;
+    // band bracket inside the hero while it is building
+    const act=lin(t,ts,ts+.15)*(1-lin(t,ts+.9,ts+1.2));
+    if(act>0){x.save();x.globalAlpha=act;x.strokeStyle=GOLDL;x.lineWidth=2;x.setLineDash([10,8]);x.strokeRect(HX+6,HY+y0+3,HW-12,y1-y0-6);x.restore()}
+    // margin marker
+    const mx=HX-14;x.save();x.globalAlpha=a;x.strokeStyle=GOLD;x.lineWidth=2;x.beginPath();x.moveTo(mx,HY+y0+4);x.lineTo(mx,HY+y1-4);x.stroke();
+    [HY+y0+4,HY+y1-4].forEach(v=>{x.beginPath();x.moveTo(mx-8,v);x.lineTo(mx+8,v);x.stroke()});x.restore();
+    const ty=Math.min(Math.max(ym,HY+40),HY+HH-62);
+    text(lev,mx-22,ty-4,{font:'800 28px MS',align:'right',fill:deepGold(mx-120,ty-30,mx-20,ty),a});
+    text(lab,mx-22,ty+26,{font:'700 19px MS',align:'right',fill:INK,a:a*(1-.35*done)});
+    // tick on completion
+    const ck=eo(lin(t,ts+.8,ts+1.1));if(ck>0){x.save();x.globalAlpha=ck;x.fillStyle=INK;x.beginPath();x.arc(mx-22-measure(lab,'700 19px MS')/2,ty+52,11,0,7);x.fill();x.strokeStyle=GOLDL;x.lineWidth=2.5;x.beginPath();const cx0=mx-22-measure(lab,'700 19px MS')/2;x.moveTo(cx0-5,ty+52);x.lineTo(cx0-1,ty+56);x.lineTo(cx0+6,ty+47);x.stroke();x.restore()}
+  });
+  // frame
+  x.save();x.globalAlpha=fa;rrect(HX,HY,HW,HH,26);x.strokeStyle=goldGrad(HX,HY,HX+HW,HY+HH);x.lineWidth=3;x.stroke();x.restore();
+  // "hazırdır" stamp after colour
+  const st=eback(lin(t,COL[1]+.3,COL[1]+.8),1.6);
+  if(st>0){const s='AÇAR TƏHVİL',f='800 24px MS',w=measure(s,f,3)+50;x.save();x.translate(HX+HW-30-w/2,HY+HH-44);x.scale(st,st);x.rotate(-.04);
+    rrect(-w/2,-25,w,50,25);x.fillStyle=goldGrad(-w/2,0,w/2,0);x.fill();x.restore();text(s,HX+HW-30-w/2,HY+HH-35,{font:f,fill:INK,a:cl(st),ls:3})}
+}
+
+// ---------- two floor plans ----------
+const PM=27;
+const F1=[['Mətbəx',0,0,6,4,'kitchen'],['Kabinet',6,0,9.5,4,'desk'],['Pilləkən',9.5,0,12,4,'stairs'],['Qonaq otağı',0,4,6,10,'sofa'],
+          ['WC',6,4,8,6.5,''],['Dəhliz',8,4,12,6.5,''],['Hol',6,6.5,12,10,'door']];
+const F2=[['Uşaq otağı',0,0,5,4,'bed1'],['Uşaq otağı',5,0,9.5,4,'bed1'],['Pilləkən',9.5,0,12,4,'stairs'],['Dəhliz',0,4,12,5.5,''],
+          ['Yataq otağı',0,5.5,6,10,'bed'],['Hamam',6,5.5,8.5,10,'bath'],['Qarderob',8.5,5.5,12,8,''],['Eyvan',8.5,8,12,10,'balcony']];
+const PL0=6.6;
+function planCard(t,X,Y,title,rooms,t0,flip){
+  const cw=488,ch=392,cp=eback(lin(t,t0,t0+.6),1.2);if(cp<=0)return;
+  x.save();x.translate(X+cw/2,Y+ch/2);x.scale(cp,cp);x.translate(-(X+cw/2),-(Y+ch/2));
+  x.shadowColor='rgba(60,40,10,0.25)';x.shadowBlur=26;x.shadowOffsetY=10;rrect(X,Y,cw,ch,20);x.fillStyle='#FFFFFF';x.fill();x.shadowColor='transparent';
+  x.strokeStyle='rgba(184,145,63,0.6)';x.lineWidth=1.5;rrect(X+7,Y+7,cw-14,ch-14,14);x.stroke();
+  // header
+  rrect(X+18,Y+18,cw-36,46,23);x.fillStyle=INK;x.fill();
+  text(title,X+40,Y+49,{font:'800 22px MS',align:'left',fill:GOLDL,ls:2});text('120 m²',X+cw-40,Y+49,{font:'800 22px MS',align:'right',fill:goldGrad(X+cw-130,Y+30,X+cw-40,Y+60)});
+  const PX=X+(cw-12*PM)/2,PY=Y+90;
+  const fp=lin(t,t0+1.2,t0+1.9);
+  rooms.forEach((r,i)=>{const a=cl(fp*2-i*.1);if(a<=0)return;x.save();x.globalAlpha=a;x.fillStyle=r[5]=='balcony'?'#EFE6D2':(i%2?'#FBF6EC':'#F4ECDC');x.fillRect(PX+r[1]*PM,PY+r[2]*PM,(r[3]-r[1])*PM,(r[4]-r[2])*PM);
+    if(r[5]=='balcony'){x.strokeStyle='rgba(120,90,50,0.25)';x.lineWidth=1;x.save();x.beginPath();x.rect(PX+r[1]*PM,PY+r[2]*PM,(r[3]-r[1])*PM,(r[4]-r[2])*PM);x.clip();for(let k=-10;k<20;k++){x.beginPath();x.moveTo(PX+r[1]*PM+k*10,PY+r[2]*PM);x.lineTo(PX+r[1]*PM+k*10+60,PY+r[4]*PM);x.stroke()}x.restore()}
+    x.restore()});
+  // walls draw on
+  const wp=lin(t,t0+.4,t0+1.5);const segs=[];rooms.forEach(r=>{const [a,b,c2,d]=[r[1],r[2],r[3],r[4]];segs.push([a,b,c2,b],[c2,b,c2,d],[c2,d,a,d],[a,d,a,b])});
+  x.save();x.strokeStyle=INK;x.lineCap='square';
+  segs.forEach((s,i)=>{const outer=(s[1]==0&&s[3]==0)||(s[0]==0&&s[2]==0)||(s[0]==12&&s[2]==12)||(s[1]==10&&s[3]==10);const p=cl(wp*1.6-i*.6/segs.length);if(p<=0)return;
+    x.lineWidth=outer?7:3;x.beginPath();x.moveTo(PX+s[0]*PM,PY+s[1]*PM);x.lineTo(PX+(s[0]+(s[2]-s[0])*eo(p))*PM,PY+(s[1]+(s[3]-s[1])*eo(p))*PM);x.stroke()});x.restore();
+  // windows: front (y=10) bay on the left, back windows
+  const dp=lin(t,t0+1.4,t0+1.8);
+  if(dp>0){x.save();x.globalAlpha=dp;x.fillStyle='#FFFFFF';x.strokeStyle='#5C8BB0';x.lineWidth=2;
+    const win=flip?[[1,10,5,10],[1,0,4,0],[5.8,0,8.6,0],[0,6.5,0,9],[12,5.8,12,7.6]]:[[1,10,5,10],[1,0,4.5,0],[6.6,0,8.8,0],[0,5,0,8.5],[12,7.2,12,9.2]];
+    win.forEach(([a,b,c2,d])=>{const vx=a==c2;x.fillRect(PX+a*PM-(vx?4:0),PY+b*PM-(vx?0:4),vx?8:(c2-a)*PM,vx?(d-b)*PM:8);x.strokeRect(PX+a*PM-(vx?4:0),PY+b*PM-(vx?0:4),vx?8:(c2-a)*PM,vx?(d-b)*PM:8)});
+    // bay window bump on the front of the left room
+    x.strokeStyle=INK;x.lineWidth=3;x.beginPath();x.moveTo(PX+.6*PM,PY+10*PM);x.lineTo(PX+1.1*PM,PY+10.7*PM);x.lineTo(PX+4.9*PM,PY+10.7*PM);x.lineTo(PX+5.4*PM,PY+10*PM);x.stroke();
+    if(!flip){ // entrance door + steps
+      x.fillStyle='#FFFFFF';x.fillRect(PX+8.3*PM,PY+10*PM-4,1.2*PM,8);x.strokeStyle=INK;x.lineWidth=1.5;x.beginPath();x.arc(PX+8.3*PM,PY+10*PM,1.2*PM,-Math.PI/2,0);x.stroke();
+      for(let k=0;k<2;k++){x.strokeStyle='rgba(23,23,29,0.5)';x.strokeRect(PX+(7.9-k*.25)*PM,PY+10*PM+5+k*6,(2+k*.5)*PM,6)}}
+    else{ // balcony railing
+      x.strokeStyle=INK;x.lineWidth=2;x.setLineDash([4,4]);x.beginPath();x.moveTo(PX+8.5*PM,PY+10*PM);x.lineTo(PX+12*PM,PY+10*PM);x.stroke();x.setLineDash([])}
+    x.restore()}
+  // furniture
+  const fu=lin(t,t0+1.7,t0+2.4);
+  if(fu>0)rooms.forEach((r,i)=>{const a=eback(cl(fu*1.6-i*.07),1.5);if(a<=0)return;const cx=PX+(r[1]+r[3])/2*PM,cy=PY+(r[2]+r[4])/2*PM;
+    x.save();x.translate(cx,cy);x.scale(a,a);x.strokeStyle='#7A6A55';x.lineWidth=1.4;x.fillStyle='#FFFFFF';
+    if(r[5]=='bed'){x.translate(0,-18);rrect(-22,-24,44,50,4);x.fill();x.stroke();x.fillStyle='#E8DCC6';x.fillRect(-18,-20,36,10);x.strokeRect(-18,-20,36,10)}
+    if(r[5]=='bed1'){x.translate(0,-14);rrect(-14,-20,28,44,3);x.fill();x.stroke();x.fillStyle='#E8DCC6';x.fillRect(-11,-17,22,8)}
+    if(r[5]=='sofa'){x.translate(0,-14);rrect(-40,-12,80,24,5);x.fill();x.stroke();rrect(-18,-50,36,22,4);x.fill();x.stroke()}
+    if(r[5]=='kitchen'){x.translate(0,-10);x.fillStyle='#E9E2D3';x.fillRect(-70,-40,140,13);x.strokeRect(-70,-40,140,13);x.fillStyle='#FFF';x.beginPath();x.arc(0,8,13,0,7);x.fill();x.stroke()}
+    if(r[5]=='desk'){x.translate(0,-14);x.fillStyle='#E9E2D3';x.fillRect(-24,-20,48,16);x.strokeRect(-24,-20,48,16);x.beginPath();x.arc(0,6,7,0,7);x.stroke()}
+    if(r[5]=='bath'){x.translate(0,-26);rrect(-14,-24,28,46,8);x.fill();x.stroke()}
+    if(r[5]=='stairs'){x.translate(0,-4);for(let k=0;k<8;k++){x.strokeRect(-24,-48+k*10,48,10)}x.beginPath();x.moveTo(0,32);x.lineTo(0,-40);x.lineTo(-5,-32);x.moveTo(0,-40);x.lineTo(5,-32);x.stroke()}
+    x.restore()});
+  // labels
+  const lb=lin(t,t0+2.1,t0+2.8);
+  rooms.forEach((r,i)=>{const a=cl(lb*2-i*.1);if(a<=0)return;const w=(r[3]-r[1])*PM,h=(r[4]-r[2])*PM,cx=PX+(r[1]+r[3])/2*PM,cy=PY+(r[2]+r[4])/2*PM;
+    const fs=w<75?11:13,ly=r[5]&&r[5]!='door'?PY+r[4]*PM-(r[5]=='stairs'?-0:10)-(r[5]=='stairs'?6:0):cy+(r[5]=='door'?-14:5);
+    if(r[5]=='stairs')return; // the stair symbol speaks for itself
+    text(r[0],cx,ly,{font:`700 ${fs}px MS`,fill:'#3A2A22',a})});
+  x.restore();
+}
+function plans(t){planCard(t,40,1048,'1-Cİ MƏRTƏBƏ',F1,PL0,false);planCard(t,552,1048,'2-Cİ MƏRTƏBƏ',F2,PL0+.4,true)}
+
+// ---------- prices (side by side, black + gold) ----------
+const PR0=9.6;
+function prices(t){
+  [['Qaba tikinti',290,PR0,40],['Açar təhvil',550,PR0+.5,552]].forEach(([lab,val,t0,X])=>{const p=eback(lin(t,t0,t0+.6),1.2);if(p<=0)return;const Y=1456,w=488,h=150;
+    x.save();x.globalAlpha=cl(p*1.4);x.translate(0,(1-p)*120);x.shadowColor='rgba(40,25,5,0.4)';x.shadowBlur=24;x.shadowOffsetY=10;rrect(X,Y,w,h,22);x.fillStyle=INK;x.fill();x.shadowColor='transparent';
+    rrect(X+7,Y+7,w-14,h-14,16);x.strokeStyle=goldGrad(X,Y,X+w,Y+h);x.lineWidth=2;x.stroke();
+    text(lab,X+30,Y+50,{font:'700 32px PF',align:'left',fill:GOLDL});
+    const n=Math.round(val*eo(lin(t,t0+.3,t0+1.2))),nf='800 66px MS';text(String(n),X+30,Y+124,{font:nf,align:'left',fill:goldGrad(X+30,Y+70,X+200,Y+124)});
+    text('AZN/m²',X+42+measure(String(n),nf),Y+120,{font:'700 30px MS',align:'left',fill:GOLDL});
+    [t0+1.3,14.5,17].forEach(ts=>{const sp=lin(t,ts,ts+.7);if(sp<=0||sp>=1)return;x.save();rrect(X,Y,w,h,22);x.clip();const sx=X-150+sp*(w+300);const g=x.createLinearGradient(sx-80,0,sx+80,0);
+      g.addColorStop(0,'rgba(243,220,154,0)');g.addColorStop(.5,'rgba(243,220,154,0.28)');g.addColorStop(1,'rgba(243,220,154,0)');x.fillStyle=g;x.fillRect(X,Y,w,h);x.restore()});
+    x.restore()});
+}
+
+// ---------- gift + footer ----------
+const G0=11.4,F0=12.2;
+function gift(t){
+  const p=eback(lin(t,G0,G0+.6),1.3);if(p<=0)return;const Y=1626;
+  x.save();x.globalAlpha=cl(p);x.translate(CX,Y+40);x.scale(.9+.1*p,.9+.1*p);x.translate(-CX,-(Y+40));
+  rrect(40,Y,1000,80,40);x.fillStyle=goldGrad(40,Y,1040,Y+80);x.fill();
+  const gx=92,gy=Y+44,s=1+.05*Math.sin(t*4);x.save();x.translate(gx,gy);x.scale(s,s);x.fillStyle=INK;x.fillRect(-22,-8,44,30);x.fillRect(-26,-19,52,12);
+  x.fillStyle='#D9B468';x.fillRect(-4,-19,8,41);x.strokeStyle=INK;x.lineWidth=4;x.beginPath();x.ellipse(-9,-25,10,6,-.4,0,7);x.stroke();x.beginPath();x.ellipse(9,-25,10,6,.4,0,7);x.stroke();x.restore();
+  x.restore();
+  const a=eo(lin(t,G0+.3,G0+.8));
+  text('HƏDİYYƏ:',140,Y+52,{font:'800 28px MS',align:'left',fill:INK,a,ls:3});
+  text('Layihə + portala qeydiyyat',322,Y+53,{font:'700 36px PF',align:'left',fill:INK,a});
+}
+function footer(t){
+  const p=eback(lin(t,F0,F0+.6),1.4);if(p<=0)return;
+  const a=eo(lin(t,F0+.2,F0+.8));
+  text('Kampaniya qiyməti indi sifariş verənlər üçündür',CX,1754,{font:'500 28px MS',fill:'rgba(23,23,29,0.8)',a});
+  const s='+994 70 711 22 54',f='800 48px MS',w=measure(s,f)+130;x.save();x.translate(CX,1832);x.scale(p,p);rrect(-w/2,-42,w,84,42);x.fillStyle=INK;x.fill();x.strokeStyle=GOLD;x.lineWidth=2;x.stroke();
+  x.fillStyle=goldGrad(-w/2+24,0,-w/2+76,0);x.beginPath();x.arc(-w/2+50,0,25,0,7);x.fill();x.fillStyle=INK;x.font='800 28px MS';x.textAlign='center';x.fillText('✆',-w/2+50,10);x.restore();
+  text(s,CX+28,1848,{font:f,fill:goldGrad(CX-200,1810,CX+260,1850),a:cl(p)});
+}
+
+function render(t){
+  x.clearRect(0,0,W,H);background(t);topbar(t);headline(t);hero(t);plans(t);prices(t);gift(t);footer(t);
+  const fi=1-lin(t,0,.5);if(fi>0){x.fillStyle=`rgba(0,0,0,${fi})`;x.fillRect(0,0,W,H)}
+}
+window.ready=(async()=>{await Promise.all(['900 50px PF','700 50px PF','800 50px MS','700 50px MS','500 50px MS'].map(f=>document.fonts.load(f)));
+  IMG={ev:await load('src/villa.jpg'),edges:await load('edges.png'),glow:await load('glow.png'),logo:await load('logo.png')};})();
+</script></body></html>
