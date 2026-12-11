@@ -1,0 +1,220 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:PF;src:url(fonts/PF900.ttf);font-weight:900}
+@font-face{font-family:PF;src:url(fonts/PF700.ttf);font-weight:700}
+@font-face{font-family:MS;src:url(fonts/Montserrat-500.ttf);font-weight:500}
+@font-face{font-family:MS;src:url(fonts/M700.ttf);font-weight:700}
+@font-face{font-family:MS;src:url(fonts/Montserrat-800.ttf);font-weight:800}
+html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas><script>
+// MEH-İnşaat — Yeni il kampaniyası: ev + layihə planı (9:16, 20 s, musiqisiz)
+const W=1080,H=1920,CX=540,c=document.getElementById('c');const x=c.getContext('2d');
+const DUR=20, WINE='#5B0E1F', GOLD='#C9A45C', GOLDL='#F3DC9A', CREAM='#F6EEDD', NAVY='#0E1530';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lin=(t,a,b)=>cl((t-a)/(b-a));
+const eo=t=>1-Math.pow(1-t,3), eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const eback=(t,s=1.7)=>t<=0?0:t>=1?1:1+(s+1)*Math.pow(t-1,3)+s*Math.pow(t-1,2);
+const hash=(i,k)=>{const s=Math.sin(i*127.1+k*311.7)*43758.5453;return s-Math.floor(s)};
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+let IMG={};
+function goldGrad(x0,y0,x1,y1){const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#9C7432');g.addColorStop(.35,'#F6E2A4');g.addColorStop(.55,'#D7B465');g.addColorStop(.8,'#F1D68E');g.addColorStop(1,'#A47B36');return g}
+function text(s,X,Y,{font='800 40px MS',fill=CREAM,a=1,align='center',blur=0,ls=0,shadow=0}={}){
+  if(a<=0)return;x.save();x.globalAlpha*=a;x.font=font;x.textAlign=align;x.letterSpacing=ls+'px';
+  if(blur>.3)x.filter=`blur(${blur}px)`;if(shadow){x.shadowColor='rgba(0,0,0,0.6)';x.shadowBlur=shadow;x.shadowOffsetY=shadow/4}
+  x.fillStyle=fill;x.fillText(s,X,Y);x.restore()}
+function measure(s,font,ls=0){x.save();x.font=font;x.letterSpacing=ls+'px';const m=x.measureText(s).width;x.restore();return m}
+function rrect(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
+
+// ---------- background ----------
+function background(t){
+  const g=x.createRadialGradient(CX,1300,60,CX,1300,1200);g.addColorStop(0,'#6E1426');g.addColorStop(.6,'#4A0C18');g.addColorStop(1,'#26050C');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let i=0;i<60;i++){const sp=18+hash(i,3)*36,px=hash(i,1)*W+Math.sin(t*.6+i)*16,py=(hash(i,2)*H+t*sp)%H;
+    x.fillStyle=`rgba(243,220,154,${(.15+.25*Math.sin(t*2+i*1.7)**2)*lin(t,0,1)})`;x.beginPath();x.arc(px,py,1+hash(i,4)*3,0,7);x.fill()}
+}
+
+// ---------- hero: line drawing → construction reveal → finished house ----------
+const HY=165,HH=850, IMGY=-35; // hero box and image offset
+const RV=[2.7,4.7], COL=[4.5,5.4];
+function hero(t){
+  const p=IMG.ev; if(!p)return;
+  const kb=1+0.06*eio(lin(t,5,DUR)), ox=CX, oy=HY+HH*.55;
+  x.save();rrect(24,HY,W-48,HH,28);x.clip();
+  // blueprint backdrop
+  x.fillStyle=NAVY;x.fillRect(0,HY,W,HH);
+  x.strokeStyle='rgba(201,164,92,0.10)';x.lineWidth=1;for(let i=24;i<W;i+=48){x.beginPath();x.moveTo(i,HY);x.lineTo(i,HY+HH);x.stroke()}for(let j=HY;j<HY+HH;j+=48){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke()}
+  x.translate(ox,oy);x.scale(kb,kb);x.translate(-ox,-oy);
+  // 1) gold line art draws on (sweep from the door outward)
+  const ep=eio(lin(t,.7,2.9)), fadeE=1-lin(t,COL[0],COL[1]);
+  if(ep>0&&fadeE>0){x.save();x.beginPath();const r=ep*900;x.ellipse(CX,IMGY+650,r*1.25,r,0,0,7);x.clip();x.globalAlpha=fadeE;
+    x.shadowColor='rgba(243,220,154,0.8)';x.shadowBlur=6;x.drawImage(IMG.edges,0,IMGY);x.restore();
+    if(ep<1){const r2=ep*900;x.save();x.strokeStyle='rgba(243,220,154,0.25)';x.lineWidth=3;x.beginPath();x.ellipse(CX,IMGY+650,r2*1.25,r2,0,0,7);x.stroke();x.restore()}}
+  // 2) the photo rises from the ground up (raw, grey) — then 3) colour + lights
+  const rp=eio(lin(t,RV[0],RV[1]));
+  if(rp>0){const top=HY+HH-(HH+40)*rp;x.save();x.beginPath();x.rect(0,top,W,H);x.clip();
+    const cp=lin(t,COL[0],COL[1]);
+    x.filter=`grayscale(${1-cp}) sepia(${.35*(1-cp)}) brightness(${.8+.2*cp}) contrast(${1.05})`;x.drawImage(p,0,IMGY);x.filter='none';
+    x.restore();
+    if(rp<1){x.save();const g=x.createLinearGradient(0,top-30,0,top+30);g.addColorStop(0,'rgba(243,220,154,0)');g.addColorStop(.5,'rgba(243,220,154,0.85)');g.addColorStop(1,'rgba(243,220,154,0)');x.fillStyle=g;x.fillRect(0,top-30,W,60);x.restore();
+      // re-draw the line art on top of the raw part, so walls look "in progress"
+      x.save();x.beginPath();x.rect(0,top,W,90);x.clip();x.globalAlpha=.8;x.drawImage(IMG.edges,0,IMGY);x.restore()}}
+  // warm glow when lights come on
+  const lp=lin(t,COL[0]+.3,COL[1]+.4);
+  if(lp>0&&lp<1){x.save();x.globalCompositeOperation='screen';const g=x.createRadialGradient(CX,IMGY+700,0,CX,IMGY+700,600);g.addColorStop(0,`rgba(255,200,120,${.35*Math.sin(lp*Math.PI)})`);g.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=g;x.fillRect(0,HY,W,HH);x.restore()}
+  x.restore();
+  // top shade for the headline + frame
+  x.save();rrect(24,HY,W-48,HH,28);x.clip();const sh=x.createLinearGradient(0,HY,0,HY+340);sh.addColorStop(0,'rgba(20,4,10,0.65)');sh.addColorStop(1,'rgba(20,4,10,0)');x.fillStyle=sh;x.fillRect(0,HY,W,340);
+  const sb=x.createLinearGradient(0,HY+HH-160,0,HY+HH);sb.addColorStop(0,'rgba(38,5,12,0)');sb.addColorStop(1,'rgba(38,5,12,0.85)');x.fillStyle=sb;x.fillRect(0,HY+HH-160,W,160);x.restore();
+  const fa=eo(lin(t,.3,1));x.save();x.globalAlpha=fa;rrect(24,HY,W-48,HH,28);x.strokeStyle=goldGrad(24,HY,W-24,HY+HH);x.lineWidth=3;x.stroke();x.restore();
+  // stage chips: Təməl → Divarlar → Dam → Açar təhvil
+  const st=[['Təməl',RV[0]+.1],['Divarlar',RV[0]+.8],['Dam',RV[0]+1.5],['Açar təhvil',COL[0]+.2]],f='700 26px MS';
+  const ws=st.map(s=>measure(s[0],f)+40),tot=ws.reduce((a,b)=>a+b)+14*3;let X0=CX-tot/2;
+  const hide=1-lin(t,COL[1]+1.2,COL[1]+1.7);
+  st.forEach(([s,ts],i)=>{const a=eback(lin(t,ts,ts+.4),1.6)*hide,w=ws[i];if(a>0){const last=i==3;
+    x.save();x.translate(X0+w/2,HY+HH-50);x.scale(a,a);rrect(-w/2,-24,w,48,24);x.fillStyle=last?goldGrad(-w/2,0,w/2,0):'rgba(14,21,48,0.8)';x.fill();x.strokeStyle=GOLD;x.lineWidth=2;x.stroke();x.restore();
+    text(s,X0+w/2,HY+HH-41,{font:f,fill:last?WINE:GOLDL,a:cl(a)})}X0+=w+14});
+  // headline
+  [['Yeni ilə yeni ev!',HY+128,COL[0]+.2]].forEach(([s,y,t0])=>{const f='900 96px PF',tw=measure(s,f);let xx=CX-tw/2;
+    [...s].forEach((ch,i)=>{const q=eo(lin(t,t0+i*.03,t0+i*.03+.5)),cw=measure(ch,f);if(q>0)text(ch,xx,y+(1-q)*50,{font:f,align:'left',fill:goldGrad(CX-tw/2,y-80,CX+tw/2,y),a:q,blur:(1-q)*10,shadow:16});xx+=cw})});
+  const sa=eo(lin(t,COL[0]+.9,COL[0]+1.4));text('Tam layihə · 1 mərtəbəli həyət evi',CX,HY+186,{font:'500 32px MS',fill:CREAM,a:sa,shadow:10});
+}
+
+// ---------- top bar ----------
+function topbar(t){
+  const p=eback(lin(t,.2,.8));if(p<=0)return;
+  if(IMG.logo){x.save();x.globalAlpha=cl(p);x.drawImage(IMG.logo,40,48,80,80);x.restore()}
+  text('MEH-İNŞAAT',134,102,{font:'800 34px MS',align:'left',fill:GOLDL,a:cl(p),ls:2});
+  const s='YENİ İL KAMPANİYASI',f='800 26px MS',w=measure(s,f,3)+50;x.save();x.translate(W-40-w/2,88);x.scale(p,p);rrect(-w/2,-28,w,56,28);x.fillStyle=goldGrad(-w/2,0,w/2,0);x.fill();x.restore();
+  text(s,W-40-w/2,97,{font:f,fill:WINE,a:cl(p),ls:3});
+}
+
+// ---------- floor plan ----------
+const PM=28, PX=64, PY=1160; // px per metre, plan origin
+const ROOMS=[['Yataq otağı',0,0,5,4.5,'bed','#F3E7D3'],['Yataq otağı',5,0,9.5,4.5,'bed','#F3E7D3'],['Uşaq otağı',9.5,0,13,4.5,'bed1','#EAF0E4'],
+ ['Hamam',13,0,16,2.5,'bath','#E2ECF2'],['Qarderob',13,2.5,16,4.5,'','#EFE8DC'],['Dəhliz',0,4.5,16,6,'','#F7F2EA'],
+ ['Qonaq otağı',0,6,6,12,'sofa','#F6E9D6'],['Hol',6,6,9.5,12,'','#F7F2EA'],['Mətbəx',9.5,6,16,9,'kitchen','#F2EADB'],['Terras',9.5,9,16,12,'terrace','#E6DCC8']];
+const P0=5.6;
+function plan(t){
+  const cp=eback(lin(t,P0,P0+.6),1.2);if(cp<=0)return;
+  const X=34,Y=1050,Wc=546,Hc=560;
+  x.save();x.translate(X+Wc/2,Y+Hc/2);x.scale(cp,cp);x.translate(-(X+Wc/2),-(Y+Hc/2));
+  x.shadowColor='rgba(0,0,0,0.5)';x.shadowBlur=30;x.shadowOffsetY=12;rrect(X,Y,Wc,Hc,22);x.fillStyle='#FBF7EF';x.fill();x.shadowColor='transparent';
+  x.strokeStyle=GOLD;x.lineWidth=2;rrect(X+8,Y+8,Wc-16,Hc-16,16);x.stroke();
+  text('LAYİHƏ PLANI',X+Wc/2,Y+44,{font:'800 26px MS',fill:WINE,ls:4});
+  // room fills
+  const fp=lin(t,P0+1.6,P0+2.4);
+  ROOMS.forEach((r,i)=>{const a=cl(fp*2-i*.08);if(a<=0)return;x.save();x.globalAlpha=a;x.fillStyle=r[6];x.fillRect(PX+r[1]*PM,PY+r[2]*PM,(r[3]-r[1])*PM,(r[4]-r[2])*PM);
+    if(r[5]=='terrace'){x.strokeStyle='rgba(120,90,50,0.18)';x.lineWidth=1;for(let k=0;k<12;k++){const yy=PY+r[2]*PM+k*8;x.beginPath();x.moveTo(PX+r[1]*PM,yy);x.lineTo(PX+r[3]*PM,yy);x.stroke()}}x.restore()});
+  // walls draw on
+  const wp=lin(t,P0+.5,P0+1.8);
+  const segs=[];ROOMS.forEach(r=>{const [a,b,c2,d]=[r[1],r[2],r[3],r[4]];segs.push([a,b,c2,b],[c2,b,c2,d],[c2,d,a,d],[a,d,a,b])});
+  x.save();x.strokeStyle='#2B2422';x.lineCap='square';
+  segs.forEach((s,i)=>{const outer=(s[1]==0&&s[3]==0)||(s[0]==0&&s[2]==0)||(s[0]==16&&s[2]==16)||(s[1]==12&&s[3]==12);const p=cl(wp*1.6-i*.6/segs.length);if(p<=0)return;
+    x.lineWidth=outer?8:3.5;x.beginPath();x.moveTo(PX+s[0]*PM,PY+s[1]*PM);x.lineTo(PX+(s[0]+(s[2]-s[0])*eo(p))*PM,PY+(s[1]+(s[3]-s[1])*eo(p))*PM);x.stroke()});
+  x.restore();
+  // windows + doors
+  const dp=lin(t,P0+1.7,P0+2.2);
+  if(dp>0){x.save();x.globalAlpha=dp;
+    [[1,12,4.5,12],[10.5,12,15,12],[1,0,3.8,0],[6,0,8.5,0],[10.3,0,12.2,0],[0,1.2,0,3.4],[0,7.5,0,10.5],[16,6.8,16,8.5]].forEach(([a,b,c2,d])=>{
+      x.fillStyle='#FBF7EF';x.strokeStyle='#5C8BB0';x.lineWidth=2;const vx=a==c2;
+      x.fillRect(PX+a*PM-(vx?5:0),PY+b*PM-(vx?0:5),vx?10:(c2-a)*PM,vx?(d-b)*PM:10);x.strokeRect(PX+a*PM-(vx?5:0),PY+b*PM-(vx?0:5),vx?10:(c2-a)*PM,vx?(d-b)*PM:10)});
+    // front door (double) and terrace opening
+    x.fillStyle='#FBF7EF';x.fillRect(PX+7*PM,PY+12*PM-5,1.6*PM,10);x.strokeStyle='#2B2422';x.lineWidth=1.5;
+    x.beginPath();x.arc(PX+7*PM,PY+12*PM,.8*PM,-Math.PI/2,0);x.stroke();x.beginPath();x.arc(PX+8.6*PM,PY+12*PM,.8*PM,Math.PI,-Math.PI/2);x.stroke();
+    // entrance steps
+    for(let k=0;k<3;k++){x.strokeStyle='rgba(43,36,34,0.5)';x.strokeRect(PX+(6.6-k*.25)*PM,PY+12*PM+6+k*7,(2.4+k*.5)*PM,7)}
+    x.restore()}
+  // furniture
+  const fu=lin(t,P0+2.2,P0+3.0);
+  if(fu>0){ROOMS.forEach((r,i)=>{const a=eback(cl(fu*1.6-i*.06),1.5);if(a<=0)return;const cx=PX+(r[1]+r[3])/2*PM,cy=PY+(r[2]+r[4])/2*PM;
+    x.save();x.translate(cx,cy);x.scale(a,a);x.strokeStyle='#7A6A55';x.lineWidth=1.6;x.fillStyle='#FFFFFF';
+    if(r[5]=='bed'||r[5]=='bed1'){const bw=r[5]=='bed'?46:30;x.translate(0,-14);rrect(-bw/2,-34,bw,58,4);x.fill();x.stroke();x.fillStyle='#E8DCC6';x.fillRect(-bw/2+4,-30,bw-8,12);x.strokeRect(-bw/2+4,-30,bw-8,12)}
+    if(r[5]=='sofa'){x.translate(0,22);rrect(-48,-14,96,30,6);x.fill();x.stroke();rrect(-22,-60,44,26,4);x.fill();x.stroke()}
+    if(r[5]=='kitchen'){x.translate(0,-6);x.save();x.translate(55,0);x.fillStyle='#E9E2D3';x.fillRect(-145,-38,180,16);x.strokeRect(-145,-38,180,16);x.fillStyle='#FFF';x.beginPath();x.arc(10,14,16,0,7);x.fill();x.stroke();
+      [[-14,14],[34,14],[10,-6],[10,34]].forEach(([u,v])=>{x.beginPath();x.arc(u,v,5,0,7);x.stroke()});x.restore()}
+    if(r[5]=='bath'){x.translate(0,-18);rrect(-30,-10,44,20,8);x.fill();x.stroke();x.beginPath();x.arc(24,0,6,0,7);x.stroke()}
+    if(r[5]=='terrace'){x.translate(48,0);x.beginPath();x.arc(0,0,14,0,7);x.fill();x.stroke();[[-26,0],[26,0]].forEach(([u,v])=>{x.strokeRect(u-7,v-7,14,14)})}
+    x.restore()})}
+  // labels
+  const lb=lin(t,P0+2.6,P0+3.4);
+  ROOMS.forEach((r,i)=>{const a=cl(lb*2-i*.1);if(a<=0)return;const w=(r[3]-r[1])*PM,h=(r[4]-r[2])*PM,cx=PX+(r[1]+r[3])/2*PM,cy=PY+(r[2]+r[4])/2*PM;
+    const ar=((r[3]-r[1])*(r[4]-r[2])).toFixed(1).replace('.0','');
+    const small=h<50,ly=small?cy+5:(r[5]?PY+r[4]*PM-(h<80?20:30):cy-2),lx=(r[5]=='kitchen'||r[5]=='terrace')?cx-48:cx;
+    text(r[0],lx,ly,{font:`700 ${w<100?13:15}px MS`,fill:'#3A2A22',a});
+    if(!small)text(ar+' m²',lx,ly+16,{font:'500 13px MS',fill:'#7A5A3A',a});else text(ar+' m²',cx+measure(r[0],'700 15px MS')/2+30,ly,{font:'500 13px MS',fill:'#7A5A3A',a})});
+  // dimension lines
+  const dl=eo(lin(t,P0+.4,P0+1.2));
+  if(dl>0){x.save();x.globalAlpha=dl;x.strokeStyle='#8E6A2B';x.fillStyle='#8E6A2B';x.lineWidth=1.5;
+    const y=PY-22;x.beginPath();x.moveTo(PX,y);x.lineTo(PX+16*PM*dl,y);x.stroke();[PX,PX+16*PM].forEach(v=>{x.beginPath();x.moveTo(v,y-7);x.lineTo(v,y+7);x.stroke()});
+    const xx=PX+16*PM+22;x.beginPath();x.moveTo(xx,PY);x.lineTo(xx,PY+12*PM*dl);x.stroke();[PY,PY+12*PM].forEach(v=>{x.beginPath();x.moveTo(xx-7,v);x.lineTo(xx+7,v);x.stroke()});
+    x.restore();text('16.0 m',PX+8*PM,y-8,{font:'700 17px MS',fill:'#8E6A2B',a:dl});
+    x.save();x.translate(xx+20,PY+6*PM);x.rotate(Math.PI/2);text('12.0 m',0,0,{font:'700 17px MS',fill:'#8E6A2B',a:dl});x.restore()}
+  x.restore();
+}
+
+// ---------- right column ----------
+const R0=8.6;
+function info(t){
+  const X=600,w=440;
+  // area
+  const a=eback(lin(t,R0,R0+.5),1.3);
+  if(a>0){x.save();x.globalAlpha=cl(a);x.translate((1-a)*120,0);rrect(X,1050,w,150,20);x.fillStyle='rgba(30,4,10,0.55)';x.fill();x.strokeStyle=GOLD;x.lineWidth=2;x.stroke();
+    text('Tikinti sahəsi',X+30,1095,{font:'500 28px MS',align:'left',fill:CREAM});
+    const n=Math.round(192*eo(lin(t,R0+.2,R0+1.2)));text(String(n),X+30,1170,{font:'800 72px MS',align:'left',fill:goldGrad(X,1110,X+260,1170)});
+    text('m²',X+40+measure(String(n),'800 72px MS'),1168,{font:'700 36px MS',align:'left',fill:GOLDL});
+    x.restore()}
+  const b=eback(lin(t,R0+.5,R0+1.0),1.3);
+  if(b>0){x.save();x.globalAlpha=cl(b);x.translate((1-b)*120,0);rrect(X,1218,w,96,20);x.fillStyle='rgba(30,4,10,0.55)';x.fill();x.strokeStyle=GOLD;x.lineWidth=2;x.stroke();
+    text('4',X+34,1290,{font:'800 64px MS',align:'left',fill:goldGrad(X,1240,X+80,1290)});
+    text('otaqlı layihə',X+90,1260,{font:'700 30px MS',align:'left',fill:CREAM});text('+ terras və mətbəx',X+90,1294,{font:'500 24px MS',align:'left',fill:'rgba(246,238,221,0.75)'});x.restore()}
+  // prices
+  [['Qaba tikinti',290,R0+1.4,1334],['Açar təhvil',550,R0+2.0,1478]].forEach(([lab,val,t0,y],i)=>{const p=eo(lin(t,t0,t0+.6));if(p<=0)return;
+    x.save();x.translate((1-p)*500,0);x.shadowColor='rgba(0,0,0,0.45)';x.shadowBlur=24;x.shadowOffsetY=8;
+    rrect(X,y,w,128,20);x.fillStyle=goldGrad(X,y,X+w,y+128);x.fill();x.shadowColor='transparent';rrect(X+7,y+7,w-14,114,14);x.strokeStyle='rgba(110,74,20,0.5)';x.lineWidth=2;x.stroke();
+    text(lab,X+28,y+46,{font:'700 34px PF',align:'left',fill:WINE});
+    const n=Math.round(val*eo(lin(t,t0+.3,t0+1.2)));text(String(n),X+28,y+108,{font:'800 62px MS',align:'left',fill:WINE});
+    text('AZN/m²',X+40+measure(String(n),'800 62px MS'),y+104,{font:'700 30px MS',align:'left',fill:WINE});
+    [t0+1.3,15.5,17.5].forEach(ts=>{const sp=lin(t,ts,ts+.7);if(sp<=0||sp>=1)return;x.save();rrect(X,y,w,128,20);x.clip();const sx=X-150+sp*(w+300);const g=x.createLinearGradient(sx-90,0,sx+90,0);
+      g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,0.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(X,y,w,128);x.restore()});
+    x.restore()});
+}
+
+// ---------- gift + footer ----------
+const G0=11.4,F0=12.4;
+function gift(t){
+  const p=eback(lin(t,G0,G0+.6),1.3);if(p<=0)return;const Y=1640;
+  x.save();x.globalAlpha=cl(p);x.translate(CX,Y+45);x.scale(.9+.1*p,.9+.1*p);x.translate(-CX,-(Y+45));
+  rrect(40,Y,1000,90,45);x.fillStyle='rgba(30,4,10,0.6)';x.fill();x.strokeStyle=GOLD;x.lineWidth=2;x.stroke();
+  // gift icon
+  const gx=100,gy=Y+48,s=1+.05*Math.sin(t*4);x.save();x.translate(gx,gy);x.scale(s,s);x.fillStyle=goldGrad(-26,0,26,0);x.fillRect(-24,-8,48,32);x.fillRect(-28,-20,56,13);
+  x.fillStyle=WINE;x.fillRect(-4,-20,8,44);x.strokeStyle=WINE;x.lineWidth=4;x.beginPath();x.ellipse(-9,-26,10,6,-.4,0,7);x.stroke();x.beginPath();x.ellipse(9,-26,10,6,.4,0,7);x.stroke();x.restore();
+  x.restore();
+  const a=eo(lin(t,G0+.3,G0+.8));
+  text('HƏDİYYƏ:',150,Y+58,{font:'800 30px MS',align:'left',fill:GOLD,a,ls:3});
+  text('Layihə + portala qeydiyyat',345,Y+59,{font:'700 38px PF',align:'left',fill:CREAM,a});
+}
+function footer(t){
+  const p=eback(lin(t,F0,F0+.6),1.4);if(p<=0)return;
+  const a=eo(lin(t,F0+.2,F0+.8));
+  text('İndi sifariş verənlərə kampaniya qiyməti',CX,1782,{font:'500 30px MS',fill:'rgba(246,238,221,0.85)',a});
+  const s='+994 70 711 22 54',f='800 50px MS',w=measure(s,f)+130;x.save();x.translate(CX,1856);x.scale(p,p);rrect(-w/2,-44,w,88,44);x.fillStyle=goldGrad(-w/2,0,w/2,0);x.fill();
+  x.fillStyle=WINE;x.beginPath();x.arc(-w/2+50,0,26,0,7);x.fill();x.fillStyle=GOLDL;x.font='800 30px MS';x.textAlign='center';x.fillText('✆',-w/2+50,11);x.restore();
+  text(s,CX+28,1873,{font:f,fill:WINE,a:cl(p)});
+}
+// pine branch, top-left this time, behind the hero frame corner
+function branch(t){
+  const p=eo(lin(t,5.2,6.2));if(p<=0)return;
+  x.save();x.translate(-30-(1-p)*200,140-(1-p)*80);x.scale(.55,.55);x.rotate(.35+Math.sin(t*1.3)*.015);
+  const main=[[0,0],[140,70],[300,120],[430,190]];x.strokeStyle='#3B2A1A';x.lineWidth=10;x.lineCap='round';x.beginPath();main.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.stroke();
+  for(let i=0;i<110;i++){const k=i/110,seg=Math.min(2,Math.floor(k*3)),lk=k*3-seg,A=main[seg],B=main[seg+1],bx=A[0]+(B[0]-A[0])*lk,by=A[1]+(B[1]-A[1])*lk,side=i%2?1:-1,ang=-.6+side*.9+hash(i,1)*.3,L=70+hash(i,2)*40;
+    x.strokeStyle=hash(i,3)>.5?'#1F5134':'#2C6B45';x.lineWidth=3;x.beginPath();x.moveTo(bx,by);x.lineTo(bx+Math.cos(ang)*L,by+Math.sin(ang)*L*side*-1+20);x.stroke()}
+  [[150,90,150,40],[330,150,90,32]].forEach(([ox,oy,len,r],i)=>{const sw=Math.sin(t*2.1+i*1.3)*.08;x.save();x.translate(ox,oy);x.rotate(sw);x.strokeStyle='rgba(243,220,154,0.7)';x.lineWidth=2;x.beginPath();x.moveTo(0,0);x.lineTo(0,len);x.stroke();
+    const g=x.createRadialGradient(-r*.35,len+r-r*.35,r*.1,0,len+r,r);g.addColorStop(0,'#FFF1C2');g.addColorStop(.4,'#D9AE55');g.addColorStop(1,'#6E4A14');x.fillStyle=g;x.beginPath();x.arc(0,len+r,r,0,7);x.fill();x.restore()});
+  x.restore();
+}
+
+function render(t){
+  x.clearRect(0,0,W,H);background(t);hero(t);branch(t);topbar(t);plan(t);info(t);gift(t);footer(t);
+  const fi=1-lin(t,0,.5);if(fi>0){x.fillStyle=`rgba(0,0,0,${fi})`;x.fillRect(0,0,W,H)}
+}
+window.ready=(async()=>{await Promise.all(['900 50px PF','700 50px PF','800 50px MS','700 50px MS','500 50px MS'].map(f=>document.fonts.load(f)));
+  IMG={ev:await load('src/ev.jpg'),edges:await load('edges.png'),logo:await load('logo.png')};})();
+</script></body></html>
