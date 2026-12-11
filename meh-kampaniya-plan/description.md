@@ -1,20 +1,23 @@
 # MEH-İnşaat — Yeni il kampaniyası: ev + layihə planı (Instagram / TikTok description)
 
-🎄 Yeni ilə yeni ev! Yeni il üçün özəl kampaniya ✨
+✨ Bu ev hələ kağız üzərindədir. Sabah isə sizin ola bilər! 🏡
 
-🏡 1 mərtəbəli, 4 otaqlı həyət evi — terras, geniş qonaq otağı və mətbəxlə.
-📐 Tikinti sahəsi: 192 m²
+📐 Xəttdən başlayan layihə, təməldən qalxan divarlar, işıqları yanan hazır ev. MEH-İnşaat ilə xəyal etdiyiniz ev addım-addım reallığa çevrilir.
 
-💰 Kampaniya qiymətləri:
-🏗️ Qaba tikinti: 290 AZN/m²
-🔑 Açar təhvil: 550 AZN/m²
+🗝️ Layihə haqqında:
+▫️ 1 mərtəbəli həyət evi
+▫️ 4 otaq + terras
+▫️ Geniş qonaq otağı və mətbəx
+▫️ Tikinti sahəsi: 192 m²
 
-🎁 İndi sifariş verənlərə hədiyyə: layihə və portala qeydiyyat.
+🎄 Yeni il kampaniyası:
+🧱 Qaba tikinti — 290 AZN/m²
+🔑 Açar təhvil — 550 AZN/m²
+🎁 Hədiyyə: layihə + portala qeydiyyat
 
-👷 Layihədən açar təhvilə qədər bütün işləri öz komandamız görür.
+📅 Yeni ili öz evinizin planı ilə qarşılayın. Kampaniya qiymətləri məhdud müddətə qüvvədədir!
 
-⏳ Kampaniya müddətlidir. Ətraflı məlumat üçün bizə yazın və ya zəng edin:
+📲 Bu gün yazın, yerinizi tutun:
 📞 +994 70 711 22 54
-💬 Sualınız varsa, Direct-ə yazın.
 
-#MEHinşaat #yeniil #kampaniya #endirim #həyətevi #evlayihəsi #qabatikinti #açartəhvil #evtikintisi #Azərbaycan
+#MEHinşaat #yeniilkampaniyası #xəyalevim #həyətevi #evlayihəsi #qabatikinti #açartəhvil #tikinti #yeniev #Azərbaycan
