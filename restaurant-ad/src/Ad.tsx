@@ -22,7 +22,7 @@ export const Ad: React.FC<{music?: boolean}> = ({music = true}) => {
           </Scene>
         );
       })}
-      {music && <Audio src={staticFile('sfx.mp3')} />}
+      {music && <Audio src={staticFile('audio.mp3')} />}
     </AbsoluteFill>
   );
 };
