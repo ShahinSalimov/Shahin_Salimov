@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "name": "",
+  "handle": "",
+  "channel_id": "",
+  "language": "az",
+  "timezone": "Asia/Baku",
+  "topic": "AI ilə reklam videosu hazırlama və biznes avtomatlaşdırması",
+  "tone": "Sadə, praktik, nümunə əsaslı",
+  "format": {
+    "long": "8-10 dəqiqə, həftədə 2 video",
+    "short": "30-45 saniyə, həftədə 3 video"
+  },
+  "schedule": {
+    "production_start": "10:00",
+    "publish_long": "19:00",
+    "publish_short": "20:00"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "voice_id": "",
+    "note": "Bir dəfə seçilmiş voice_id hər gün təkrar istifadə olunur. Səsi təkrar klonlamaq və ya yükləmək olmaz."
+  },
+  "visuals": {
+    "provider": "",
+    "style": "realistic, referans şəkillərlə"
+  },
+  "banned_expressions": ["gəlir zəmanəti", "mütləq", "100%"],
+  "fact_rules": "Fakt ilə fərziyyəni ayır, təsdiq edilməmiş rəqəmləri yazma.",
+  "authorization": {
+    "daily_upload": false,
+    "additional_payments": false
+  }
+}
